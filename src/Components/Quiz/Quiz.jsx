@@ -18,11 +18,13 @@ export default function Quiz() {
     const [questions, setQuestions] = useState([]);
     const [current, setCurrent] = useState(1);
     const [message, setMessage] = useState('');
+    const [quizTime, setQuizTime] = useState(0);
     const [scored, setScored] = useState([]);
     const [timeLeft, setTimeLeft] = useState([]);
     const [animation, setAnimation] = useState('');
     const [finished, setFinished] = useState(false);
     const [started, setStarted] = useState(false);
+    const [timer, setTimer] = useState(null);
 
     const navigate = useNavigate();
 
@@ -48,7 +50,7 @@ export default function Quiz() {
                 }
                 const entry = await supabase.from('entries').select('*').eq('quiz_id', id).eq('user_id', session.user.id);
                 if (entry?.data?.length) {
-                    setMessage('## You have already attempted this quiz.\n### [Click here to view report](./' + id + '/report)');
+                    setMessage('## You have already attempted this quiz.\n### [👉 Click here to view report 👈](./' + id + '/report)');
                     return;
                 }
                 setData(data[0]);
@@ -65,6 +67,8 @@ export default function Quiz() {
     }, [current])
 
     useEffect(() => {
+        if (started) setTimer(setInterval(() => setQuizTime((quizTime) => quizTime + 1), 1000));
+
         const beforeUnloadListener = (event) => {
             event.preventDefault();
             return (event.returnValue = '');
@@ -74,6 +78,7 @@ export default function Quiz() {
 
         return () => {
             if (started && !finished) removeEventListener("beforeunload", beforeUnloadListener);
+            if (started && finished) clearInterval(timer);
         };
     }, [finished, started]);
 
@@ -90,6 +95,7 @@ export default function Quiz() {
                 quiz_id: id,
                 user_id: session.user.id,
                 data: {
+                    time: quizTime,
                     scores: scored,
                     times: timeLeft,
                     questions: questions.map((question) => question.id),

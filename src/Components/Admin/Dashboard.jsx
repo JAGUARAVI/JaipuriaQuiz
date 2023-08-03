@@ -404,7 +404,7 @@ export default function Dashboard() {
         <div className='flex justify-center content-center flex-wrap min-h-[90vh]'>
             <Skeleton isLoaded={loaded} classNames={{ base: 'rounded-lg p-6' }} >
                 <Table
-                    aria-label="Example table with custom cells, pagination and sorting"
+                    aria-label="Quizes table with sorting"
                     isHeaderSticky
                     bottomContent={bottomContent}
                     bottomContentPlacement="outside"

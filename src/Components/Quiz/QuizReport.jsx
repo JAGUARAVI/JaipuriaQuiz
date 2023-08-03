@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
-import { Card, Pagination, cn, Skeleton, Chip, Button, PaginationItem, PaginationItemType, PaginationCursor } from '@nextui-org/react'
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
+import { Card, Pagination, cn, Skeleton, Chip, Button, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@nextui-org/react'
 import { useParams, useNavigate, useLoaderData } from 'react-router-dom'
 import { MarkdownComponents } from './MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti'
 import Question from '../Question/Question.jsx'
 import Placeholder from '../Question/Placeholder.jsx'
 import supabase from '../../Supabase.js'
+import { msToString } from '../../time.js'
 
 export default function QuizReport() {
     const { id } = useParams();
@@ -24,6 +25,44 @@ export default function QuizReport() {
     const [data, setData] = useState({});
     const [questions, setQuestions] = useState([]);
     const [entry, setEntry] = useState({});
+    const [maxScore, setMaxScore] = useState(0);
+
+    const [sortDescriptor, setSortDescriptor] = useState({
+        column: "index",
+        direction: "ascending",
+    });
+
+    const [page, setPage] = useState(1);
+    const rowsPerPage = 10;
+
+    const getKeyValue = useCallback((item, columnKey) => {
+        if (columnKey === 'index') {
+            return questions.indexOf(item) + 1;
+        }
+        if (columnKey === 'question') {
+            return item.text || 'N/A';
+        }
+        if (columnKey === 'score') {
+            const max = Math.max(...item?.scores, 0);
+            return `${item?.scores[entry?.data?.scores[entry?.data?.questions.indexOf(item.id)]] ?? 0} / ${max}`;
+        }
+    }, [questions, entry]);
+
+    const pages = useMemo(() => Math.ceil(questions.length / rowsPerPage), [questions]);
+
+    const items = useMemo(() => {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        return questions?.slice(start, end).map((item) => {
+            return {
+                id: item.id,
+                index: getKeyValue(item, "index"),
+                question: getKeyValue(item, "question"),
+                score: getKeyValue(item, "score"),
+            };
+        });
+    }, [page, entry]);
 
     useEffect(() => {
         supabase.from('quizes').select('*').eq('id', id).then(async ({ data, error }) => {
@@ -35,6 +74,17 @@ export default function QuizReport() {
             } else {
                 setData(data[0]);
                 setQuestions(data[0]?.questions);
+                let maxScore = 0;
+                for (let i = 0; i < data[0]?.questions?.length; i++) {
+                    let max = 0;
+                    for (let j = 0; j < data[0]?.questions[i]?.scores?.length; j++) {
+                        if (data[0]?.questions[i]?.scores[j] > max) {
+                            max = data[0]?.questions[i]?.scores[j];
+                        }
+                    }
+                    maxScore += max;
+                }
+                setMaxScore(maxScore);
             }
         });
         supabase.from('entries').select('*').eq('quiz_id', id).eq('user_id', session.user.id).then(({ data, error }) => {
@@ -52,9 +102,84 @@ export default function QuizReport() {
         });
     }, []);
 
+    const getColor = (score) => {
+        if (score >= 9 / 10) return 'success';
+        if (score >= 2 / 3) return 'primary';
+        if (score >= 4 / 10) return 'warning';
+        return 'danger';
+    }
+
+    const correctQuestions = useMemo(() => {
+        return entry?.data?.scores.filter((score, index) => questions.find((q) => q.id === entry?.data?.questions[index])?.scores[score] > 0);
+    }, [questions, entry]);
+
+    const sortedItems = useMemo(() => {
+        const sorted = [...items].sort((a, b) => {
+            const first = a[sortDescriptor.column];
+            const second = b[sortDescriptor.column];
+            const cmp = first < second ? -1 : first > second ? 1 : 0;
+
+            return sortDescriptor.direction === "descending" ? -cmp : cmp;
+        });
+        return sorted;
+    }, [sortDescriptor, items]);
+
     return (
         <div className="quiz">
-            lol
+            <Card classNames={{ base: cn('mt-7 mx-7 dark:bg-default-100/50') }}>
+                <Skeleton isLoaded={!!entry} className="p-7">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
+                            <Chip color="primary" size='lg' variant='flat' className="mt-2">{data?.name}</Chip>
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Score</span></div>
+                            <Chip color={getColor(entry?.data?.score / maxScore)} size='lg' variant='flat' className="mt-2">{entry?.data?.score} / {maxScore}</Chip>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Time Taken</span></div>
+                            <Chip color="secondary" size='lg' variant='flat' className="mt-2">{msToString(entry?.data?.time * 1000) || '-'}</Chip>
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Correct Questions</span></div>
+                            <Chip color={getColor(correctQuestions?.length / questions?.length)} size='lg' variant='flat' className="mt-2">{correctQuestions?.length} / {questions.length}</Chip>
+                        </div>
+                    </div>
+                    {entry &&
+                        <Table
+                            aria-label="Example table with client side pagination"
+                            bottomContent={
+                                <div className="flex w-full justify-center">
+                                    <Pagination
+                                        isCompact
+                                        showControls
+                                        showShadow
+                                        color="secondary"
+                                        page={page}
+                                        total={Math.max(pages, page)}
+                                        onChange={(page) => setPage(page)}
+                                    />
+                                </div>
+                            }
+                            sortDescriptor={sortDescriptor}
+                            onSortChange={setSortDescriptor}
+                            classNames={{
+                                wrapper: "min-h-[222px]",
+                            }}
+                        >
+                            <TableHeader>
+                                <TableColumn key="index" align='center' allowsSorting>Index</TableColumn>
+                                <TableColumn key="question" align='start' allowsResizing>Question</TableColumn>
+                                <TableColumn key="score" align='center' allowsSorting allowsResizing>Score</TableColumn>
+                            </TableHeader>
+                            <TableBody items={sortedItems}>
+                                {(item) => (
+                                    <TableRow key={item.name}>
+                                        {(columnKey) => <TableCell>{item[columnKey]}</TableCell>}
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    }
+                </Skeleton>
+            </Card>
         </div>
     )
 }
