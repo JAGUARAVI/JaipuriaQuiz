@@ -10,12 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@nextui-org/react": "^0.0.0-dev-v2-20230725153517",
+    "@nextui-org/react": "^2.0.1",
     "@supabase/supabase-js": "^2.26.0",
     "@vitejs/plugin-react": "^4.0.3",
     "animate.css": "^4.1.1",
     "canvas-confetti": "^1.6.0",
-    "framer-motion": "^10.13.1",
+    "framer-motion": "^10.15.0",
     "react": "^18.2.0",
     "react-countdown-circle-timer": "^3.2.1",
     "react-datetime-picker": "^5.5.1",
@@ -24,8 +24,7 @@
     "react-router-dom": "^6.14.1",
     "rehype-katex": "^6.0.3",
     "rehype-mathjax": "^4.0.3",
-    "remark-math": "^5.1.1",
-    "use-stackedit": "^1.0.6"
+    "remark-math": "^5.1.1"
   },
   "devDependencies": {
     "@types/react": "^18.2.14",
