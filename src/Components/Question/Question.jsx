@@ -5,6 +5,7 @@ import { MarkdownComponents } from '../Quiz/MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import rehypeMath from 'rehype-katex'
+import { msToString } from '../../time.js'
 import 'katex/dist/katex.min.css'
 
 const CustomRadio = (props) => {
@@ -49,7 +50,7 @@ const CustomRadio = (props) => {
 const renderTime = ({ remainingTime }) => {
     return (
         <div className='items-center flex-col'>
-            <div className='text-xl'>{remainingTime}</div>
+            <div className='text-lg'>{msToString(remainingTime * 1000)}</div>
         </div>
     );
 };
@@ -122,7 +123,7 @@ export default function Question({ quizId, id, text, options, submit, index, sco
                         {renderTimer &&
                             <CountdownCircleTimer
                                 duration={time}
-                                size={64}
+                                size={80}
                                 strokeWidth={8}
                                 initialRemainingTime={scored == scores.length ? 0 : timer}
                                 onUpdate={setTimer}

@@ -36,7 +36,7 @@ export default function MyNavbar({ session }) {
             </NavbarContent>
 
 
-            <NavbarContent justify='center' >
+            <NavbarContent justify='center' className='hidden sm:flex'>
                 <NavbarItem isActive={location.pathname === '/'} onClick={() => navigate('/')} >
                     Home
                 </NavbarItem>
