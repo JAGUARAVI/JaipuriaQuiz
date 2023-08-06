@@ -199,6 +199,9 @@ export default function Dashboard() {
                                     case 'open':
                                         navigate(`/quiz/${quiz.id}`);
                                         break;
+                                    case 'entries':
+                                        navigate(`/admin/entries/${quiz.id}`);
+                                        break;
                                     case 'edit':
                                         navigate(`/admin/edit/${quiz.id}`);
                                         break;
@@ -350,8 +353,8 @@ export default function Dashboard() {
                                 onSelectionChange={onRowsPerPageChange}>
                                 <DropdownItem key="5">5</DropdownItem >
                                 <DropdownItem key="10">10</DropdownItem >
-                                <DropdownItem key="15">25</DropdownItem >
-                                <DropdownItem key="15">50</DropdownItem >
+                                <DropdownItem key="25">25</DropdownItem >
+                                <DropdownItem key="50">50</DropdownItem >
                             </DropdownMenu>
                         </Dropdown>
                     </label>

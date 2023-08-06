@@ -11,6 +11,7 @@ import New from './Components/Admin/New.jsx'
 import supabase from './Supabase.js'
 import useSession from './useSession'
 import './App.css'
+import Entries from './Components/Admin/Entries.jsx'
 
 function App() {
   const { session, user, fetchSession } = useSession(supabase);
@@ -62,6 +63,14 @@ function App() {
       element: <>
         <Navbar session={session} />
         <Edit />
+      </>,
+      loader: sessionLoader
+    },
+    {
+      path: '/admin/entries/:id',
+      element: <>
+        <Navbar session={session} />
+        <Entries />
       </>,
       loader: sessionLoader
     },

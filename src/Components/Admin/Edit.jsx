@@ -25,10 +25,6 @@ export default function Edit() {
     const [endTime, setEndTime] = useState(new Date());
 
     useEffect(() => {
-        console.log(current);
-    }, [current]);
-
-    useEffect(() => {
         if (!session || session?.user?.role != 'admin') {
             navigate('/');
         }

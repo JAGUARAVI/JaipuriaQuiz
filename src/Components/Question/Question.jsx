@@ -50,7 +50,7 @@ const CustomRadio = (props) => {
 const renderTime = ({ remainingTime }) => {
     return (
         <div className='items-center flex-col'>
-            <div className='text-lg'>{msToString(remainingTime * 1000)}</div>
+            <div className='text-lg font-medium'>{msToString(remainingTime * 1000)}</div>
         </div>
     );
 };
@@ -65,7 +65,7 @@ export default function Question({ quizId, id, text, options, submit, index, sco
 
     const customSubmit = useCallback((value) => {
         if (value == null && options.length) return;
-        else submit(value == null ? 1 : value, timer);
+        else submit(value ?? 1, timer);
     }, [submit, time, timer]);
 
     const beforeUnloadListener = useCallback((event) => {
@@ -115,9 +115,9 @@ export default function Question({ quizId, id, text, options, submit, index, sco
 
     return (
         <div className='grid gap-4 justify-center grid-cols-1'>
-            <div>
+            <div className='flex  w-full'>
                 <div className='inline-flex w-[2.5rem] h-[2.5rem] leading-[2.5rem] rounded-md justify-center mr-4 text-lg font-medium text-[hsl(var(--nextui-default-800))] bg-[hsl(var(--nextui-default-200))]' >{index}</div>
-                <span className='inline-flex flex-col'><ReactMarkdown children={text} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} /></span>
+                <div className='inline-flex flex-col w-full'><ReactMarkdown children={text} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} /></div>
                 {!!time &&
                     <div className='inline-flex float-right mt-[-12px]'>
                         {renderTimer &&
@@ -130,7 +130,7 @@ export default function Question({ quizId, id, text, options, submit, index, sco
                                 isPlaying={scored == -1}
                                 colors={['#0077ff', '#0077ff', '#ff3300']}
                                 colorsTime={[10, 5, 0]}
-                                onComplete={() => { submit(options.length, 0); return { shouldRepeat: false } }}
+                                onComplete={() => { submit(value ?? options.length, 0); return { shouldRepeat: false } }}
                             >
                                 {renderTime}
                             </CountdownCircleTimer>

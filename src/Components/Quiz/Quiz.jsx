@@ -8,6 +8,7 @@ import Question from '../Question/Question.jsx'
 import Placeholder from '../Question/Placeholder.jsx'
 import supabase from '../../Supabase.js'
 import 'animate.css'
+import 'katex/dist/katex.min.css'
 
 export default function Quiz() {
     const { id } = useParams();
@@ -85,7 +86,6 @@ export default function Quiz() {
     useEffect(() => {
         if (finished) questions.forEach((question, index) => {
             localStorage.removeItem(`${id}-${question.id}`);
-            console.log(`${id}-${question.id}`, scored[index]);
         });
     }, [questions, finished]);
 
@@ -102,7 +102,6 @@ export default function Quiz() {
                     score: calculateScore(scored, questions),
                 },
             }
-            supabase.from('entries').select('*').then(console.log)
             supabase.from('entries').insert(data).then(({ data, error }) => {
                 if (error) {
                     console.log(error);

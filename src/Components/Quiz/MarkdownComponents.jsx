@@ -1,3 +1,5 @@
+import { Image } from "@nextui-org/react"
+
 export const MarkdownComponents = {
     h1: ({ node, ...props }) => <span className='text-3xl' {...props} />,
     h2: ({ node, ...props }) => <span className='text-2xl' {...props} />,
@@ -5,4 +7,5 @@ export const MarkdownComponents = {
     h4: ({ node, ...props }) => <span className='text-lg' {...props} />,
     h5: ({ node, ...props }) => <span className='text-base' {...props} />,
     h6: ({ node, ...props }) => <span className='text-sm' {...props} />,
+    img: ({ node, ...props }) => <div className='flex justify-center content-center flex-wrap w-full'><Image radius='sm' alt='Question Image' className='max-h-[50vh]' {...props} /></div>,
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
-import { Card, Pagination, cn, Skeleton, Chip, Button, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@nextui-org/react'
+import { Card, Pagination, cn, Skeleton, Chip, Button, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Image, Spacer } from '@nextui-org/react'
 import { useParams, useNavigate, useLoaderData } from 'react-router-dom'
 import { MarkdownComponents } from './MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
@@ -7,6 +7,8 @@ import confetti from 'canvas-confetti'
 import Question from '../Question/Question.jsx'
 import Placeholder from '../Question/Placeholder.jsx'
 import supabase from '../../Supabase.js'
+import remarkMath from 'remark-math'
+import rehypeMath from 'rehype-katex'
 import { msToString } from '../../time.js'
 
 export default function QuizReport() {
@@ -46,7 +48,30 @@ export default function QuizReport() {
             const max = Math.max(...item?.scores, 0);
             return `${item?.scores[entry?.data?.scores[entry?.data?.questions.indexOf(item.id)]] ?? 0} / ${max}`;
         }
+        if (columnKey === 'answer') {
+            return item.options[entry?.data?.scores[entry?.data?.questions.indexOf(item.id)]];
+        }
+        if (columnKey === 'correct') {
+            const max = Math.max(...item?.scores, 0);
+            return item.options[item.scores.indexOf(max)];
+        }
     }, [questions, entry]);
+
+    const renderItem = (item, key) => {
+        switch (key) {
+            case 'question':
+            case 'answer':
+            case 'correct':
+                return <ReactMarkdown children={item[key]} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} components={{
+                    img: ({ node, ...props }) => <Image {...props} radius='sm' className='max-w-[10vw] max-h-[15vh]' />,
+                }} />
+            case 'score':
+                const [score, max] = item[key].split(' / ');
+                return <Chip classNames={{ content: 'whitespace-nowrap' }} variant='flat' color={getColor(score, max)}>{item[key]}</Chip>
+            default:
+                return item[key];
+        }
+    }
 
     const pages = useMemo(() => Math.ceil(questions.length / rowsPerPage), [questions]);
 
@@ -60,6 +85,8 @@ export default function QuizReport() {
                 index: getKeyValue(item, "index"),
                 question: getKeyValue(item, "question"),
                 score: getKeyValue(item, "score"),
+                answer: getKeyValue(item, "answer"),
+                correct: getKeyValue(item, "correct"),
             };
         });
     }, [page, entry]);
@@ -143,40 +170,45 @@ export default function QuizReport() {
                         </div>
                     </div>
                     {entry &&
-                        <Table
-                            aria-label="Example table with client side pagination"
-                            bottomContent={
-                                <div className="flex w-full justify-center">
-                                    <Pagination
-                                        isCompact
-                                        showControls
-                                        showShadow
-                                        color="secondary"
-                                        page={page}
-                                        total={Math.max(pages, page)}
-                                        onChange={(page) => setPage(page)}
-                                    />
-                                </div>
-                            }
-                            sortDescriptor={sortDescriptor}
-                            onSortChange={setSortDescriptor}
-                            classNames={{
-                                wrapper: "min-h-[222px]",
-                            }}
-                        >
-                            <TableHeader>
-                                <TableColumn key="index" align='center' allowsSorting>Index</TableColumn>
-                                <TableColumn key="question" align='start' allowsResizing>Question</TableColumn>
-                                <TableColumn key="score" align='center' allowsSorting allowsResizing>Score</TableColumn>
-                            </TableHeader>
-                            <TableBody items={sortedItems}>
-                                {(item) => (
-                                    <TableRow key={item.name}>
-                                        {(columnKey) => <TableCell>{item[columnKey]}</TableCell>}
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
+                        <>
+                            <Spacer y={10} />
+                            <Table
+                                aria-label="Table with report data."
+                                bottomContent={
+                                    <div className="flex w-full justify-center">
+                                        <Pagination
+                                            isCompact
+                                            showControls
+                                            showShadow
+                                            color="secondary"
+                                            page={page}
+                                            total={Math.max(pages, page)}
+                                            onChange={(page) => setPage(page)}
+                                        />
+                                    </div>
+                                }
+                                sortDescriptor={sortDescriptor}
+                                onSortChange={setSortDescriptor}
+                                classNames={{
+                                    wrapper: "min-h-[222px]",
+                                }}
+                            >
+                                <TableHeader>
+                                    <TableColumn key="index" align='center' allowsSorting>Index</TableColumn>
+                                    <TableColumn key="score" align='center' allowsSorting allowsResizing>Score</TableColumn>
+                                    <TableColumn key="question" align='start' allowsResizing>Question</TableColumn>
+                                    <TableColumn key="answer" align='start' allowsResizing>Your Answer</TableColumn>
+                                    <TableColumn key="correct" align='start' allowsResizing>Correct Answer</TableColumn>
+                                </TableHeader>
+                                <TableBody items={sortedItems}>
+                                    {(item) => (
+                                        <TableRow key={item.name}>
+                                            {(columnKey) => <TableCell>{renderItem(item, columnKey)}</TableCell>}
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </>
                     }
                 </Skeleton>
             </Card>

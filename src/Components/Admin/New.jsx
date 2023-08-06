@@ -24,10 +24,6 @@ export default function CreateNewQuiz() {
     const [endTime, setEndTime] = useState(new Date(Date.now() + 1000 * 60 * 60 * 24 * 365));
 
     useEffect(() => {
-        console.log(current);
-    }, [current]);
-
-    useEffect(() => {
         if (!session || session?.user?.role !== 'admin') {
             navigate('/');
         }
