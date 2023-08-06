@@ -10,6 +10,7 @@ import supabase from '../../Supabase.js'
 import remarkMath from 'remark-math'
 import rehypeMath from 'rehype-katex'
 import { msToString } from '../../time.js'
+import rehypeHighlight from 'rehype-highlight'
 
 export default function QuizReport() {
     const { id, user } = useParams();
@@ -67,7 +68,9 @@ export default function QuizReport() {
             case 'question':
             case 'answer':
             case 'correct':
-                return <ReactMarkdown children={item[key]} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} components={{
+                return <ReactMarkdown children={item[key]} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
+                    ignoreMissing: true,
+                })]} components={{
                     img: ({ node, ...props }) => <Image {...props} radius='sm' className='max-w-[10vw] max-h-[15vh]' />,
                 }} />
             case 'score':

@@ -5,7 +5,6 @@ import { MarkdownComponents } from './MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
 import confetti from 'canvas-confetti'
 import Question from '../Question/Question.jsx'
-import Placeholder from '../Question/Placeholder.jsx'
 import 'animate.css'
 
 export default function QuizPreview({ data: quizData, onSelectedUpdate, current: currentQuestion }) {
@@ -30,7 +29,6 @@ export default function QuizPreview({ data: quizData, onSelectedUpdate, current:
     }, [session]);
 
     useEffect(() => {
-        console.log(quizData);
         setData(quizData);
         setQuestions(quizData?.questions);
         setScored(quizData?.questions?.map(() => -1));

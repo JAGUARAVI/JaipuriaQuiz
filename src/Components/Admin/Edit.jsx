@@ -5,9 +5,11 @@ import DateTimePicker from 'react-datetime-picker'
 import supabase from '../../Supabase';
 import QuizPreview from '../Quiz/QuizPreview'
 import Refresh from '../../Icons/Refresh.jsx'
-//import 'react-datetime-picker/dist/DateTimePicker.css'
-//import 'react-calendar/dist/Calendar.css'
-//import 'react-clock/dist/Clock.css'
+import MarkdownEditor from '@uiw/react-md-editor'
+import remarkMath from 'remark-math'
+import rehypeMath from 'rehype-katex'
+import rehypeHighlight from 'rehype-highlight'
+import 'katex/dist/katex.min.css'
 import './DateTime.css'
 
 export default function Edit() {
@@ -56,8 +58,8 @@ export default function Edit() {
 
     return (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap'>
-            <Skeleton isLoaded={!!quiz} className='p-10 rounded-lg'>
-                <Card shadow className='w-full min-h-[80vh]'>
+            <Card shadow className='min-h-[80vh]  m-4'>
+                <Skeleton isLoaded={!!quiz} className='rounded-lg min-h-full'>
                     <CardBody>
                         <div className='grid grid-cols-1 md:grid-cols-2 gap-6 min-w-[80vw]'>
                             <div className="flex flex-col gap-4">
@@ -100,11 +102,24 @@ export default function Edit() {
                                 {
                                     current >= 0 ? (
                                         <div className='flex flex-col gap-4'>
-                                            <Textarea minRows={3} className='rounded-lg' label='Question' value={quiz?.questions[current]?.text} onValueChange={(val) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, text: val } : q) })} />
+                                            {//<Textarea minRows={3} className='rounded-lg' label='Question' value={quiz?.questions[current]?.text} onValueChange={(val) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, text: val } : q) })} />
+                                            }
+                                            <MarkdownEditor
+                                                data-color-mode='light'
+                                                preview='edit'
+                                                value={quiz?.questions[current]?.text}
+                                                onChange={(val) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, text: val } : q) })}
+                                                previewOptions={{
+                                                    rehypePlugins: [rehypeMath, () => rehypeHighlight({
+                                                        ignoreMissing: true,
+                                                    })],
+                                                    remarkPlugins: [remarkMath],
+                                                }}
+                                            />
                                             <Input type='number' className='rounded-lg' label='Time' value={quiz?.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, time: e.target.value } : q) })} />
                                             <div className='flex flex-col gap-4'>
                                                 <div className='flex gap-4'>
-                                                    <span className='text-lg font-medium text-center w-full'>Options</span>
+                                                    <Tooltip content="Options support Markdown"><span className='text-lg font-medium text-center w-full'>Options</span></Tooltip>
                                                     <span className='text-lg font-medium text-center w-full'>Scores</span>
                                                     <span className='text-lg font-medium text-center w-full'>Delete</span>
                                                 </div>
@@ -126,7 +141,7 @@ export default function Edit() {
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className='flex flex-col gap-4 my-6 md:my-0 md:min-h-full justify-center flex-wrap'>
+                                        <div className='flex flex-col gap-4 my-6 md:my-0 md:min-h-[50vh] justify-center flex-wrap'>
                                             <span className='text-xl font-medium text-center w-full'>Select a question in Preview Tab to Edit</span>
                                             <span className='text-md text-center w-full'>Click on Start to select first question</span>
                                         </div>
@@ -206,8 +221,8 @@ export default function Edit() {
                             </div>
                         </div>
                     </CardBody>
-                </Card>
-            </Skeleton>
+                </Skeleton>
+            </Card>
         </div>
     )
 }

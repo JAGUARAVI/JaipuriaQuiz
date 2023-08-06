@@ -7,6 +7,7 @@ import remarkMath from 'remark-math'
 import rehypeMath from 'rehype-katex'
 import { msToString } from '../../time.js'
 import 'katex/dist/katex.min.css'
+import rehypeHighlight from 'rehype-highlight'
 
 const CustomRadio = (props) => {
     const {
@@ -40,7 +41,9 @@ const CustomRadio = (props) => {
             </span>
             <div {...getLabelWrapperProps()}>
                 {children && (
-                    <span className='text-small text-foreground opacity-70' {...getLabelProps()}><ReactMarkdown children={children} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} /></span>
+                    <span className='text-small text-foreground opacity-70' {...getLabelProps()}><ReactMarkdown children={children} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
+                        ignoreMissing: true,
+                    })]} /></span>
                 )}
             </div>
         </Component>
@@ -117,7 +120,11 @@ export default function Question({ quizId, id, text, options, submit, index, sco
         <div className='grid gap-4 justify-center grid-cols-1'>
             <div className='flex  w-full'>
                 <div className='inline-flex w-[2.5rem] h-[2.5rem] leading-[2.5rem] rounded-md justify-center mr-4 text-lg font-medium text-[hsl(var(--nextui-default-800))] bg-[hsl(var(--nextui-default-200))]' >{index}</div>
-                <div className='inline-flex flex-col w-full'><ReactMarkdown children={text} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath]} /></div>
+                <div className='inline-flex flex-col w-full'>
+                    <ReactMarkdown children={text} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
+                        ignoreMissing: true,
+                    })]} />
+                </div>
                 {!!time &&
                     <div className='inline-flex float-right mt-[-12px]'>
                         {renderTimer &&
