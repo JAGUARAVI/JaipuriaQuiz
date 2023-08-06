@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
-import { Card, Pagination, cn, Skeleton, Chip, Button, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Image, Spacer } from '@nextui-org/react'
+import { Card, Pagination, cn, Skeleton, Chip, Button, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Image, Spacer, User } from '@nextui-org/react'
 import { useParams, useNavigate, useLoaderData } from 'react-router-dom'
 import { MarkdownComponents } from './MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
@@ -12,7 +12,8 @@ import rehypeMath from 'rehype-katex'
 import { msToString } from '../../time.js'
 
 export default function QuizReport() {
-    const { id } = useParams();
+    const { id, user } = useParams();
+    const [userData, setUserData] = useState({});
 
     const navigate = useNavigate();
 
@@ -21,6 +22,10 @@ export default function QuizReport() {
     useEffect(() => {
         if (!session) {
             navigate('/login');
+        }
+
+        if (user && session.user.id !== user && session.user.role !== 'admin') {
+            navigate('/quizes');
         }
     }, [session]);
 
@@ -114,7 +119,7 @@ export default function QuizReport() {
                 setMaxScore(maxScore);
             }
         });
-        supabase.from('entries').select('*').eq('quiz_id', id).eq('user_id', session.user.id).then(({ data, error }) => {
+        supabase.from('entries').select('*').eq('quiz_id', id).eq('user_id', user ?? session.user.id).then(({ data, error }) => {
             if (error) {
                 console.log(error);
                 alert('Error fetching entry!\nPlease try again later');
@@ -127,6 +132,18 @@ export default function QuizReport() {
                 setEntry(data[0]);
             }
         });
+
+        if (user) {
+            supabase.from('users').select('*').eq('user_id', user).then(({ data, error }) => {
+                if (error) {
+                    console.log(error);
+                    alert('Error fetching user!\nPlease try again later');
+                    navigate('/quizes');
+                } else {
+                    setUserData(data[0]);
+                }
+            });
+        }
     }, []);
 
     const getColor = (score) => {
@@ -157,6 +174,21 @@ export default function QuizReport() {
                 <Skeleton isLoaded={!!entry} className="p-7">
                     <div className="grid grid-cols-2 gap-4">
                         <div className="grid grid-cols-2 gap-4">
+                            {
+                                user &&
+                                <>
+                                    <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>User</span></div>
+                                    <div>
+                                        <User
+                                            name={userData?.identity_data?.name}
+                                            avatarProps={{
+                                                src: userData?.identity_data?.avatar_url,
+                                            }}
+                                        />
+                                    </div>
+                                </>
+
+                            }
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
                             <Chip color="primary" size='lg' variant='flat' className="mt-2">{data?.name}</Chip>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Score</span></div>

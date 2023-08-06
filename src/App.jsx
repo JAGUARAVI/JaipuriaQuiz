@@ -51,6 +51,14 @@ function App() {
       loader: sessionLoader
     },
     {
+      path: '/quiz/:id/report/:user',
+      element: <>
+        <Navbar session={session} />
+        <QuizReport />
+      </>,
+      loader: sessionLoader
+    },
+    {
       path: '/admin/dashboard',
       element: <>
         <Navbar session={session} />
