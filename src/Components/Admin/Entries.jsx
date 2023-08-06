@@ -29,6 +29,7 @@ export default function Entries() {
     const [entries, setEntries] = useState([]);
     const [users, setUsers] = useState([]);
     const [maxScore, setMaxScore] = useState(0);
+    const [quiz, setQuiz] = useState(null);
 
     const [filterValue, setFilterValue] = useState('');
     const [selectedKeys, setSelectedKeys] = useState(new Set([]));
@@ -59,11 +60,17 @@ export default function Entries() {
                 setUsers(data);
             }
         });
+
+        supabase.from('quizes').select('*').eq('id', id).then(({ data, error }) => {
+            if (error) {
+                console.log(error);
+            } else {
+                setQuiz(data[0]);
+            }
+        });
     }
 
     useEffect(() => {
-        fetchEntries();
-
         supabase.from('quizes').select('*').eq('id', id).then(({ data, error }) => {
             if (error) {
                 console.log(error);
@@ -75,6 +82,8 @@ export default function Entries() {
                 }).reduce((a, b) => a + b, 0));
             }
         });
+
+        fetchEntries();
     }, []);
 
     const columns = [
@@ -116,6 +125,8 @@ export default function Entries() {
     }, [page, rowsPerPage, filteredItems]);
 
     const sortedItems = useMemo(() => {
+        maxScore;
+
         const sorted = [...items].sort((a, b) => {
             const first = a[sortDescriptor.column];
             const second = b[sortDescriptor.column];
@@ -124,7 +135,7 @@ export default function Entries() {
             return sortDescriptor.direction === 'descending' ? -cmp : cmp;
         });
         return sorted;
-    }, [sortDescriptor, items, page]);
+    }, [sortDescriptor, items, page, maxScore]);
 
     useEffect(() => {
         setPages(Math.ceil(filteredItems.length / rowsPerPage));
@@ -331,6 +342,16 @@ export default function Entries() {
         <div>
             <Card classNames={{ base: cn('mt-7 mx-7 dark:bg-default-100/50') }}>
                 <Skeleton isLoaded={entries.length > 0} className='p-6'>
+                    {
+                        quiz &&
+                        <div className='grid grid-cols-2 gap-4'>
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
+                            <Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.name}</Chip>
+                            <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Questions</span></div>
+                            <Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.questions?.length}</Chip>
+                        </div>
+                    }
+                    <Spacer y={8} />
                     {
                         entries?.length &&
                         <>
