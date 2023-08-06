@@ -75,10 +75,10 @@ export default function Quiz() {
             return (event.returnValue = '');
         };
 
-        if (started && !finished) addEventListener("beforeunload", beforeUnloadListener);
+        if (started && !finished) addEventListener('beforeunload', beforeUnloadListener);
 
         return () => {
-            if (started && !finished) removeEventListener("beforeunload", beforeUnloadListener);
+            if (started && !finished) removeEventListener('beforeunload', beforeUnloadListener);
             if (started && finished) clearInterval(timer);
         };
     }, [finished, started]);
@@ -191,9 +191,9 @@ export default function Quiz() {
                             ) : (!started) ? (
                                 <div className='flex justify-center flex-col content-center flex-wrap gap-6'>
                                     <div className='flex flex-col text-center text-xl font-medium'>Ready to Start Quiz?</div>
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <div>Name</div><div> <Chip variant="flat" color='primary' size="md" radius="md">{data.name}</Chip></div>
-                                        <div>Questions</div><div><Chip variant="flat" color='primary' size="md" radius="md">{questions.length}</Chip></div>
+                                    <div class='grid grid-cols-2 gap-2'>
+                                        <div>Name</div><div> <Chip variant='flat' color='primary' size='md' radius='md'>{data.name}</Chip></div>
+                                        <div>Questions</div><div><Chip variant='flat' color='primary' size='md' radius='md'>{questions.length}</Chip></div>
                                     </div>
                                     <div className='flex flex-col justify-center'>
                                         <Button className='block' color='primary' onPress={() => setStarted(true)}>Start</Button>
@@ -205,8 +205,8 @@ export default function Quiz() {
                                 <>
                                     <div className='flex justify-center flex-col content-center flex-wrap gap-6'>
                                         <div className='flex flex-col text-center text-xl font-medium'>Quiz Finished!</div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <div>Score</div><div><Chip variant="flat" color='primary' size="md" radius="md">{calculateScore(scored, questions)}</Chip></div>
+                                        <div class='grid grid-cols-2 gap-2'>
+                                            <div>Score</div><div><Chip variant='flat' color='primary' size='md' radius='md'>{calculateScore(scored, questions)}</Chip></div>
                                         </div>
                                         <div className='flex flex-col justify-center'>
                                             <Button className='block' color='primary' onPress={() => navigate('./report')}>View Report</Button>

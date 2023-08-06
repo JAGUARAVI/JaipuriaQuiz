@@ -1,4 +1,4 @@
-import { Image } from "@nextui-org/react"
+import { Image } from '@nextui-org/react'
 
 export const MarkdownComponents = {
     h1: ({ node, ...props }) => <span className='text-3xl' {...props} />,

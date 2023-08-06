@@ -81,11 +81,11 @@ export default function Question({ quizId, id, text, options, submit, index, sco
 
     useEffect(() => {
         if (scored == -1) {
-            addEventListener("beforeunload", beforeUnloadListener);
+            addEventListener('beforeunload', beforeUnloadListener);
         }
 
         return () => {
-            removeEventListener("beforeunload", beforeUnloadListener);
+            removeEventListener('beforeunload', beforeUnloadListener);
         }
     }, [scored]);
 

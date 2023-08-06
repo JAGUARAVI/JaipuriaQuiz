@@ -62,7 +62,7 @@ export default function Edit() {
                 <Skeleton isLoaded={!!quiz} className='rounded-lg min-h-full'>
                     <CardBody>
                         <div className='grid grid-cols-1 md:grid-cols-2 gap-6 min-w-[80vw]'>
-                            <div className="flex flex-col gap-4">
+                            <div className='flex flex-col gap-4'>
                                 <span className='text-2xl font-medium text-center w-full'>Edit Quiz</span>
                                 <Input className='rounded-lg' label='Name' value={quiz?.name} onValueChange={(val) => setQuiz({ ...quiz, name: val })} />
                                 <Switch
@@ -70,32 +70,32 @@ export default function Edit() {
                                     isSelected={quiz?.public} onValueChange={(val) => setQuiz({ ...quiz, public: val })}
                                     classNames={{
                                         base: cn(
-                                            "inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center",
-                                            "justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent",
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
                                         ),
-                                        wrapper: "p-0 h-4 overflow-visible bg-content4",
-                                        thumb: cn("w-6 h-6 border-2 shadow-lg",
-                                            "group-data-[hover=true]:border-success",
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
                                             //selected
-                                            "group-data-[selected=true]:ml-6",
+                                            'group-data-[selected=true]:ml-6',
                                             // pressed
-                                            "group-data-[pressed=true]:w-7",
-                                            "group-data-[selected]:group-data-[pressed]:ml-4",
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
                                         ),
                                     }}
                                 >
-                                    <div className="flex flex-col gap-1">
+                                    <div className='flex flex-col gap-1'>
                                         <Tooltip showArrow placement='bottom' content={
-                                            <div className="px-1 py-2">
-                                                <p className="text-small text-default-500">
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
                                                     Public quizes are visible to everyone in the Quizes List.
                                                 </p>
-                                                <p className="text-small text-default-500">
+                                                <p className='text-small text-default-500'>
                                                     Private quizes are only accessable by those having the link of the quiz.
                                                 </p>
                                             </div>
                                         }>
-                                            <p className="text-medium">Public Quiz</p>
+                                            <p className='text-medium'>Public Quiz</p>
                                         </Tooltip>
                                     </div>
                                 </Switch>
@@ -119,7 +119,7 @@ export default function Edit() {
                                             <Input type='number' className='rounded-lg' label='Time' value={quiz?.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, time: e.target.value } : q) })} />
                                             <div className='flex flex-col gap-4'>
                                                 <div className='flex gap-4'>
-                                                    <Tooltip content="Options support Markdown"><span className='text-lg font-medium text-center w-full'>Options</span></Tooltip>
+                                                    <Tooltip content='Options support Markdown'><span className='text-lg font-medium text-center w-full'>Options</span></Tooltip>
                                                     <span className='text-lg font-medium text-center w-full'>Scores</span>
                                                     <span className='text-lg font-medium text-center w-full'>Delete</span>
                                                 </div>
@@ -165,8 +165,8 @@ export default function Edit() {
                                     }
                                 </div>
                             </div>
-                            <div className="flex flex-col">
-                                <Divider className="md:hidden my-10" />
+                            <div className='flex flex-col'>
+                                <Divider className='md:hidden my-10' />
                                 <div className='flex flex-row'>
                                     <span className='text-2xl font-medium text-center w-full'>Preview</span>
                                     <Button color='primary' isIconOnly variant='light' onPress={() => setPreviewKey((quizKey) => quizKey + 1)}><Refresh /></Button>

@@ -36,8 +36,8 @@ export default function QuizReport() {
     const [maxScore, setMaxScore] = useState(0);
 
     const [sortDescriptor, setSortDescriptor] = useState({
-        column: "index",
-        direction: "ascending",
+        column: 'index',
+        direction: 'ascending',
     });
 
     const [page, setPage] = useState(1);
@@ -90,11 +90,11 @@ export default function QuizReport() {
         return questions?.slice(start, end).map((item) => {
             return {
                 id: item.id,
-                index: getKeyValue(item, "index"),
-                question: getKeyValue(item, "question"),
-                score: getKeyValue(item, "score"),
-                answer: getKeyValue(item, "answer"),
-                correct: getKeyValue(item, "correct"),
+                index: getKeyValue(item, 'index'),
+                question: getKeyValue(item, 'question'),
+                score: getKeyValue(item, 'score'),
+                answer: getKeyValue(item, 'answer'),
+                correct: getKeyValue(item, 'correct'),
             };
         });
     }, [page, entry]);
@@ -166,17 +166,17 @@ export default function QuizReport() {
             const second = b[sortDescriptor.column];
             const cmp = first < second ? -1 : first > second ? 1 : 0;
 
-            return sortDescriptor.direction === "descending" ? -cmp : cmp;
+            return sortDescriptor.direction === 'descending' ? -cmp : cmp;
         });
         return sorted;
     }, [sortDescriptor, items]);
 
     return (
-        <div className="quiz">
+        <div className='quiz'>
             <Card classNames={{ base: cn('mt-7 mx-7 dark:bg-default-100/50') }}>
-                <Skeleton isLoaded={!!entry} className="p-7">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="grid grid-cols-2 gap-4">
+                <Skeleton isLoaded={!!entry} className='p-7'>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div className='grid grid-cols-2 gap-4'>
                             {
                                 user &&
                                 <>
@@ -193,29 +193,29 @@ export default function QuizReport() {
 
                             }
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
-                            <Chip color="primary" size='lg' variant='flat' className="mt-2">{data?.name}</Chip>
+                            <Chip color='primary' size='lg' variant='flat' className='mt-2'>{data?.name}</Chip>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Score</span></div>
-                            <Chip color={getColor(entry?.data?.score / maxScore)} size='lg' variant='flat' className="mt-2">{entry?.data?.score} / {maxScore}</Chip>
+                            <Chip color={getColor(entry?.data?.score / maxScore)} size='lg' variant='flat' className='mt-2'>{entry?.data?.score} / {maxScore}</Chip>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className='grid grid-cols-2 gap-4'>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Time Taken</span></div>
-                            <Chip color="secondary" size='lg' variant='flat' className="mt-2">{msToString(entry?.data?.time * 1000) || '-'}</Chip>
+                            <Chip color='secondary' size='lg' variant='flat' className='mt-2'>{msToString(entry?.data?.time * 1000) || '-'}</Chip>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Correct Questions</span></div>
-                            <Chip color={getColor(correctQuestions?.length / questions?.length)} size='lg' variant='flat' className="mt-2">{correctQuestions?.length} / {questions.length}</Chip>
+                            <Chip color={getColor(correctQuestions?.length / questions?.length)} size='lg' variant='flat' className='mt-2'>{correctQuestions?.length} / {questions.length}</Chip>
                         </div>
                     </div>
                     {entry &&
                         <>
                             <Spacer y={10} />
                             <Table
-                                aria-label="Table with report data."
+                                aria-label='Table with report data.'
                                 bottomContent={
-                                    <div className="flex w-full justify-center">
+                                    <div className='flex w-full justify-center'>
                                         <Pagination
                                             isCompact
                                             showControls
                                             showShadow
-                                            color="secondary"
+                                            color='secondary'
                                             page={page}
                                             total={Math.max(pages, page)}
                                             onChange={(page) => setPage(page)}
@@ -225,15 +225,15 @@ export default function QuizReport() {
                                 sortDescriptor={sortDescriptor}
                                 onSortChange={setSortDescriptor}
                                 classNames={{
-                                    wrapper: "min-h-[222px]",
+                                    wrapper: 'min-h-[222px]',
                                 }}
                             >
                                 <TableHeader>
-                                    <TableColumn key="index" align='center' allowsSorting>Index</TableColumn>
-                                    <TableColumn key="score" align='center' allowsSorting allowsResizing>Score</TableColumn>
-                                    <TableColumn key="question" align='start' allowsResizing>Question</TableColumn>
-                                    <TableColumn key="answer" align='start' allowsResizing>Your Answer</TableColumn>
-                                    <TableColumn key="correct" align='start' allowsResizing>Correct Answer</TableColumn>
+                                    <TableColumn key='index' align='center' allowsSorting>Index</TableColumn>
+                                    <TableColumn key='score' align='center' allowsSorting allowsResizing>Score</TableColumn>
+                                    <TableColumn key='question' align='start' allowsResizing>Question</TableColumn>
+                                    <TableColumn key='answer' align='start' allowsResizing>Your Answer</TableColumn>
+                                    <TableColumn key='correct' align='start' allowsResizing>Correct Answer</TableColumn>
                                 </TableHeader>
                                 <TableBody items={sortedItems}>
                                     {(item) => (

@@ -68,10 +68,10 @@ export default function QuizPreview({ data: quizData, onSelectedUpdate, current:
             return (event.returnValue = '');
         };
 
-        if (started && !finished) addEventListener("beforeunload", beforeUnloadListener);
+        if (started && !finished) addEventListener('beforeunload', beforeUnloadListener);
 
         return () => {
-            if (started && !finished) removeEventListener("beforeunload", beforeUnloadListener);
+            if (started && !finished) removeEventListener('beforeunload', beforeUnloadListener);
         };
     }, [finished, started]);
 
@@ -137,9 +137,9 @@ export default function QuizPreview({ data: quizData, onSelectedUpdate, current:
                             ) : (!started) ? (
                                 <div className='flex justify-center flex-col content-center flex-wrap gap-6'>
                                     <div className='flex flex-col text-center text-xl font-medium'>Ready to Start Quiz?</div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div>Name</div><div> <Chip variant="flat" color='primary' size="md" radius="md">{data.name}</Chip></div>
-                                        <div>Questions</div><div><Chip variant="flat" color='primary' size="md" radius="md">{questions.length}</Chip></div>
+                                    <div className='grid grid-cols-2 gap-2'>
+                                        <div>Name</div><div> <Chip variant='flat' color='primary' size='md' radius='md'>{data.name}</Chip></div>
+                                        <div>Questions</div><div><Chip variant='flat' color='primary' size='md' radius='md'>{questions.length}</Chip></div>
                                     </div>
                                     <div className='flex flex-col justify-center'>
                                         <Button className='block' color='primary' onPress={() => setStarted(true)}>Start</Button>
