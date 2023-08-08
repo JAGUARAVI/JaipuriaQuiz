@@ -24,12 +24,7 @@ function Home() {
 
     return (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap gap-6'>
-            <span className='text-3xl font-bold text-center w-full'>Available Quizes</span>
-            {
-                quizes.map((quiz) => (
-                    <Button color='primary' variant='ghost' key={quiz.id} onPress={() => navigate('/quiz/' + quiz.id)}>{quiz.name}</Button>
-                ))
-            }
+            <Button variant='flat' size='lg' onClick={() => navigate('/quizes')} color='primary'>View Available Quizes</Button>
         </div >
     )
 }

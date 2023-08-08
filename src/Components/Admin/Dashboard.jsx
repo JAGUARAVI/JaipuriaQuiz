@@ -89,7 +89,6 @@ export default function Dashboard() {
     });
 
     const [page, setPage] = useState(1);
-    const [pages, setPages] = useState(quizes.length / rowsPerPage);
 
     const hasSearchFilter = Boolean(filterValue);
 
@@ -121,6 +120,8 @@ export default function Dashboard() {
         return filteredQuizes;
     }, [quizes, filterValue, statusFilter]);
 
+    const pages = useMemo(() => Math.ceil(filteredItems.length / rowsPerPage), [filteredItems, rowsPerPage]);
+
     const items = useMemo(() => {
         const start = (page - 1) * rowsPerPage;
         const end = start + rowsPerPage;
@@ -138,10 +139,6 @@ export default function Dashboard() {
         });
         return sorted;
     }, [sortDescriptor, items]);
-
-    useEffect(() => {
-        setPages(Math.ceil(filteredItems.length / rowsPerPage));
-    }, [filteredItems, rowsPerPage]);
 
     const renderCell = useCallback((quiz, columnKey) => {
         const cellValue = quiz[columnKey];
@@ -187,7 +184,7 @@ export default function Dashboard() {
                     <div className='relative flex justify-end items-center gap-2'>
                         <Dropdown>
                             <DropdownTrigger>
-                                <Button isIconOnly size='sm' variant='light'>
+                                <Button isIconOnly size='sm' variant='light' name='Actions Dropdown'>
                                     <VerticalDotsIcon className='text-default-300' />
                                 </Button>
                             </DropdownTrigger>
@@ -207,7 +204,7 @@ export default function Dashboard() {
                                         break;
                                 }
                             }} aria-label='Action'>
-                                <DropdownItem key='copy'>
+                                <DropdownItem key='copy' textValue='Copy Link'>
                                     <Popover placement='right' color='primary' showArrow={true}>
                                         <PopoverTrigger>
                                             Copy Link
@@ -385,7 +382,6 @@ export default function Dashboard() {
                     showControls
                     showShadow
                     color='primary'
-                    isDisabled={hasSearchFilter}
                     page={page}
                     total={Math.max(pages, page)}
                     onChange={setPage}

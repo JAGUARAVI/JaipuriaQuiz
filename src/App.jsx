@@ -1,95 +1,105 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, Suspense, lazy } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import Home from './Components/Home/Home.jsx'
-import Login from './Components/Login/Login.jsx'
+import { Spinner, Divider } from '@nextui-org/react'
+
 import Navbar from './Components/Navbar/Navbar.jsx'
-import Quiz from './Components/Quiz/Quiz.jsx'
-import QuizReport from './Components/Quiz/QuizReport.jsx'
-import Dashboard from './Components/Admin/Dashboard.jsx'
-import Edit from './Components/Admin/Edit.jsx'
-import New from './Components/Admin/New.jsx'
+
 import supabase from './Supabase.js'
 import useSession from './useSession'
 import './App.css'
-import Entries from './Components/Admin/Entries.jsx'
+
+const Home = lazy(() => import('./Components/Home/Home.jsx'));
+const Quizes = lazy(() => import('./Components/Home/Quizes'));
+const Login = lazy(() => import('./Components/Login/Login.jsx'));
+const Quiz = lazy(() => import('./Components/Quiz/Quiz.jsx'));
+const QuizReport = lazy(() => import('./Components/Quiz/QuizReport.jsx'));
+const Dashboard = lazy(() => import('./Components/Admin/Dashboard.jsx'));
+const Edit = lazy(() => import('./Components/Admin/Edit.jsx'));
+const New = lazy(() => import('./Components/Admin/New.jsx'));
+const Entries = lazy(() => import('./Components/Admin/Entries.jsx'));
 
 function App() {
   const { session, user, fetchSession } = useSession(supabase);
 
   const sessionLoader = useCallback(async () => session ?? (await fetchSession())?.data?.session, [session, fetchSession]);
 
+  const fallback = <div className='flex w-full min-h-[90vh] justify-center content-center flex-wrap'>
+    <Spinner size="lg" />
+  </div>;
+
+  const renderElement = (element, session) => {
+    return (
+      <>
+        <Navbar session={session} />
+        <Suspense fallback={fallback}>
+          {element}
+        </Suspense>
+      </>
+    );
+  }
+
   const router = createBrowserRouter([
     {
-      path: '*',
-      element: <>
-        <Navbar session={session} />
-        <Home />
-      </>,
+      path: '/',
+      index: true,
+      element: renderElement(<Home />, session),
+      loader: sessionLoader
+    },
+    {
+      path: '/quizes',
+      element: renderElement(<Quizes />, session),
       loader: sessionLoader
     },
     {
       path: '/login',
-      element: <>
-        <Navbar session={session} />
-        <Login />
-      </>,
+      element: renderElement(<Login />, session),
     },
     {
       path: '/quiz/:id',
-      element: <>
-        <Navbar session={session} />
-        <Quiz />
-      </>,
+      element: renderElement(<Quiz />, session),
       loader: sessionLoader
     },
     {
       path: '/quiz/:id/report',
-      element: <>
-        <Navbar session={session} />
-        <QuizReport />
-      </>,
+      element: renderElement(<QuizReport />, session),
       loader: sessionLoader
     },
     {
       path: '/quiz/:id/report/:user',
-      element: <>
-        <Navbar session={session} />
-        <QuizReport />
-      </>,
+      element: renderElement(<QuizReport />, session),
       loader: sessionLoader
     },
     {
       path: '/admin/dashboard',
-      element: <>
-        <Navbar session={session} />
-        <Dashboard />
-      </>,
+      element: renderElement(<Dashboard />, session),
       loader: sessionLoader
     },
     {
       path: '/admin/edit/:id',
-      element: <>
-        <Navbar session={session} />
-        <Edit />
-      </>,
+      element: renderElement(<Edit />, session),
       loader: sessionLoader
     },
     {
       path: '/admin/entries/:id',
-      element: <>
-        <Navbar session={session} />
-        <Entries />
-      </>,
+      element: renderElement(<Entries />, session),
       loader: sessionLoader
     },
     {
       path: '/admin/dashboard/new',
-      element: <>
-        <Navbar session={session} />
-        <New />
-      </>,
+      element: renderElement(<New />, session),
       loader: sessionLoader
-    }
+    },
+    {
+      path: '*',
+      element: renderElement(<div className='flex w-full min-h-[90vh] justify-center items-center flex-wrap'>
+        <div className='flex h-10 items-center space-x-4 text-2xl'>
+          <div>404</div>
+          <Divider orientation='vertical' />
+          <div>Page Not Found</div>
+        </div>
+      </div>, session),
+      loader: sessionLoader
+    },
   ]);
 
   /*useEffect(() => {
