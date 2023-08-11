@@ -42,6 +42,8 @@ export default function Entries() {
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState(entries.length / rowsPerPage);
 
+	const [loaded, setLoaded] = useState(false);
+
     const hasSearchFilter = Boolean(filterValue);
 
     const fetchEntries = () => {
@@ -50,6 +52,7 @@ export default function Entries() {
                 console.log(error);
             } else {
                 setEntries(data);
+				setLoaded(true);
             }
         });
 
@@ -108,38 +111,44 @@ export default function Entries() {
             });
         }
 
-        return filtered;
-    }, [entries, filterValue]);
-
-    const items = useMemo(() => {
-        const start = (page - 1) * rowsPerPage;
-        const end = start + rowsPerPage;
-
-        return filteredItems?.slice(start, end).map((item) => {
+        return filtered.map((item) => {
             return {
                 score: item.data.score,
                 time: item.data.time,
+				user_name: users.find(user => user.user_id === item.user_id)?.identity_data?.name,
                 ...item,
             }
         });
-    }, [page, rowsPerPage, filteredItems]);
+    }, [entries, filterValue, users]);
 
-    const sortedItems = useMemo(() => {
+	const sortedItems = useMemo(() => {
         maxScore;
-
-        const sorted = [...items].sort((a, b) => {
-            const first = a[sortDescriptor.column];
-            const second = b[sortDescriptor.column];
+		let sortCol = sortDescriptor.column;
+		if (sortCol == 'user_id') sortCol = 'user_name';
+        const sorted = [...filteredItems].sort((a, b) => {
+            const first = a[sortCol];
+            const second = b[sortCol];
             const cmp = first < second ? -1 : first > second ? 1 : 0;
 
             return sortDescriptor.direction === 'descending' ? -cmp : cmp;
         });
         return sorted;
-    }, [sortDescriptor, items, page, maxScore]);
+    }, [sortDescriptor, filteredItems, page, maxScore]);
 
+    const items = useMemo(() => {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        return sortedItems?.slice(start, end);
+    }, [page, rowsPerPage, sortedItems]);
+
+	useEffect(() => {
+		console.log(sortedItems, filteredItems, items)
+	}, [sortedItems, filteredItems, items])
+	
     useEffect(() => {
-        setPages(Math.ceil(filteredItems.length / rowsPerPage));
-    }, [filteredItems, rowsPerPage]);
+        setPages(Math.ceil(sortedItems.length / rowsPerPage));
+    }, [sortedItems, rowsPerPage]);
 
     const onRowsPerPageChange = useCallback((e) => {
         setRowsPerPage(parseInt(e.currentKey));
@@ -253,6 +262,7 @@ export default function Entries() {
             return returnData;
         });
 
+		data.push({ QuizData: quiz });
 
         exportFromJSON({ data: data, fileName: id, exportType: exportFromJSON.types.xls });
 
@@ -341,19 +351,18 @@ export default function Entries() {
     return (
         <div>
             <Card classNames={{ base: cn('mt-7 mx-7 dark:bg-default-100/50') }}>
-                <Skeleton isLoaded={entries.length > 0} className='p-6'>
+                <Skeleton isLoaded={loaded} className='p-6'>
                     {
                         quiz &&
-                        <div className='grid grid-cols-2 gap-4'>
+                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
-                            <Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.name}</Chip>
+                            <div className='flex sm:block content-center flex-wrap justify-center'><Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.name}</Chip></div>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Questions</span></div>
-                            <Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.questions?.length}</Chip>
+							<div className='flex sm:block content-center flex-wrap justify-center'><Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.questions?.length}</Chip></div>
                         </div>
                     }
                     <Spacer y={8} />
                     {
-                        entries?.length &&
                         <>
                             <Table
                                 aria-label='Quiz Entries'
@@ -403,7 +412,7 @@ export default function Entries() {
                                         </TableColumn>
                                     ))}
                                 </TableHeader>
-                                <TableBody items={sortedItems}>
+                                <TableBody items={items}>
                                     {(item, index) => (
                                         <TableRow key={index}>
                                             {(columnKey) => <TableCell>{renderItem(item, columnKey)}</TableCell>}

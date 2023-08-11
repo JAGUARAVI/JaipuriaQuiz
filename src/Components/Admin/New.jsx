@@ -141,6 +141,7 @@ export default function CreateNewQuiz() {
                                             if (window.confirm('Are you sure you want to delete this question?')) {
                                                 setQuiz({ ...quiz, questions: quiz.questions.filter((q, i) => i != current) });
                                                 setCurrent(Math.max(current - 1, -1));
+												setPreviewKey((previewKey) => previewKey + 1);
                                             }
                                         }
                                         }>Delete Current Question</Button>
