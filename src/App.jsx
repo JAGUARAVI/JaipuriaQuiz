@@ -7,8 +7,8 @@ import Navbar from './Components/Navbar/Navbar.jsx'
 import supabase from './Supabase.js'
 import useSession from './useSession'
 import './App.css'
+import Home from './Components/Home/Home.jsx'
 
-const Home = lazy(() => import('./Components/Home/Home.jsx'));
 const Quizes = lazy(() => import('./Components/Home/Quizes'));
 const Login = lazy(() => import('./Components/Login/Login.jsx'));
 const Quiz = lazy(() => import('./Components/Quiz/Quiz.jsx'));
@@ -42,7 +42,10 @@ function App() {
     {
       path: '/',
       index: true,
-      element: renderElement(<Home />, session),
+      element: <>
+        <Navbar session={session} />
+        <Home />
+      </>,
       loader: sessionLoader
     },
     {
