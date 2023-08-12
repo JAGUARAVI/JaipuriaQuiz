@@ -151,6 +151,7 @@ export default function Edit() {
                                     {(quiz?.questions?.length < 0 || current >= 0) &&
                                         <Button color='secondary' variant='flat' onPress={() => {
                                             setQuiz({ ...quiz, questions: [...quiz.questions, { id: Math.floor(Math.random() * 1024).toString(16), text: '', time: 0, options: [], scores: [] }] });
+                                            setCurrent(quiz.questions.length);
                                         }}>Add New Question</Button>
                                     }
                                     {current != -1 &&
@@ -159,7 +160,6 @@ export default function Edit() {
                                             if (window.confirm('Are you sure you want to delete this question?')) {
                                                 setQuiz({ ...quiz, questions: quiz.questions.filter((q, i) => i != current) });
                                                 setCurrent(Math.max(current - 1, -1));
-												setPreviewKey((key) => key + 1);
                                             }
                                         }
                                         }>Delete Current Question</Button>

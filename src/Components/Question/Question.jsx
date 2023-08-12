@@ -5,6 +5,8 @@ import { MarkdownComponents } from '../Quiz/MarkdownComponents.jsx'
 import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import rehypeMath from 'rehype-katex'
+import remarkDirective from 'remark-directive'
+import remarkDirectiveRehype from 'remark-directive-rehype'
 import { msToString } from '../../time.js'
 import 'katex/dist/katex.min.css'
 import rehypeHighlight from 'rehype-highlight'
@@ -41,9 +43,9 @@ const CustomRadio = (props) => {
             </span>
             <div {...getLabelWrapperProps()}>
                 {children && (
-                    <span className='text-small text-foreground opacity-70' {...getLabelProps()}><ReactMarkdown children={children} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
+                    <div className='text-small text-foreground opacity-70' {...getLabelProps()}><ReactMarkdown children={children} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
                         ignoreMissing: true,
-                    })]} /></span>
+                    })]} /></div>
                 )}
             </div>
         </Component>
@@ -121,7 +123,7 @@ export default function Question({ quizId, id, text, options, submit, index, sco
             <div className='flex  w-full'>
                 <div className='inline-flex w-[2.5rem] h-[2.5rem] leading-[2.5rem] rounded-md justify-center mr-4 text-lg font-medium text-[hsl(var(--nextui-default-800))] bg-[hsl(var(--nextui-default-200))]' >{index}</div>
                 <div className='inline-flex flex-col w-full'>
-                    <ReactMarkdown children={text} components={MarkdownComponents} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
+                    <ReactMarkdown skipHtml={false} children={text} components={MarkdownComponents} remarkPlugins={[remarkMath, remarkDirective, remarkDirectiveRehype]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
                         ignoreMissing: true,
                     })]} />
                 </div>
@@ -147,7 +149,7 @@ export default function Question({ quizId, id, text, options, submit, index, sco
             </div>
 
             <RadioGroup value={value} ref={radio} aria-label='question' classNames={
-                { base: 'justify-center', label: 'text-xl font-medium mb-3', description: cn((scored == -1 ? '' : scored == scores.length ? 'text-[hsl(var(--nextui-warning-600))]' : scores[scored] > 0 ? 'text-[hsl(var(--nextui-success-600))]' : 'text-[hsl(var(--nextui-danger-600))]'), 'text-base font-medium') }
+                { base: 'justify-center', label: 'text-xl font-medium mb-3', description: cn((scored == -1 ? '' : scored == scores?.length ? 'text-[hsl(var(--nextui-warning-600))]' : scores[scored] > 0 ? 'text-[hsl(var(--nextui-success-600))]' : 'text-[hsl(var(--nextui-danger-600))]'), 'text-base font-medium') }
             } onValueChange={(value) => scored == -1 ? setValue(value) : null} color={scored == -1 ? 'primary' : (scores[scored] > 0 ? 'success' : 'danger')} disableAnimation={scored != -1} description={scored == -1 ? '' : scored == scores.length ? 'Time Over' : scores[scored] > 0 ? 'Correct Answer' : 'Wrong Answer'}>
                 <div className='grid gap-4 grid-cols-1 sm:grid-cols-2 justify-center'>
                     {
