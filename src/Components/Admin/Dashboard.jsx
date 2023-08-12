@@ -409,7 +409,7 @@ export default function Dashboard() {
                     bottomContentPlacement='outside'
                     classNames={{
                         base: 'max-w-[1200px] m-4',
-                        wrapper: 'max-h-[382px]',
+                        wrapper: 'max-h-[70vh]',
                     }}
                     /*selectedKeys={selectedKeys}
                     selectionMode='multiple'*/
