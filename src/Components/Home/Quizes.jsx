@@ -74,7 +74,7 @@ function Home() {
     return (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap gap-8 flex-col'>
             <div className='grid grid-cols-1 gap-6 w-[80vw] sm:w-[80vw] lg:w-[60vw]'>
-                <span className='text-3xl font-bold text-center w-full'>Available Quizes</span>
+                <span className='text-3xl font-bold text-center w-full'>Public Quizes</span>
                 <Input placeholder='Search' onValueChange={setSearch} value={search} />
                 <Skeleton isLoaded={!loading} className='rounded-lg min-h-[10vh]'>
                     {
