@@ -87,7 +87,7 @@ export default function MyNavbar({ session }) {
                     </Dropdown>
                 </NavbarContent>
             ) : (
-                <NavbarContent>
+                <NavbarContent justify='end'>
                     <NavbarItem color='foreground'>
                         <Button color='primary' variant='flat' onPress={() => navigate('/login')}>Login</Button>
                     </NavbarItem>

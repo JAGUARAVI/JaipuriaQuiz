@@ -42,7 +42,7 @@ export default function Entries() {
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState(entries.length / rowsPerPage);
 
-	const [loaded, setLoaded] = useState(false);
+    const [loaded, setLoaded] = useState(false);
 
     const hasSearchFilter = Boolean(filterValue);
 
@@ -52,7 +52,7 @@ export default function Entries() {
                 console.log(error);
             } else {
                 setEntries(data);
-				setLoaded(true);
+                setLoaded(true);
             }
         });
 
@@ -115,16 +115,16 @@ export default function Entries() {
             return {
                 score: item.data.score,
                 time: item.data.time,
-				user_name: users.find(user => user.user_id === item.user_id)?.identity_data?.name,
+                user_name: users.find(user => user.user_id === item.user_id)?.identity_data?.name,
                 ...item,
             }
         });
     }, [entries, filterValue, users]);
 
-	const sortedItems = useMemo(() => {
+    const sortedItems = useMemo(() => {
         maxScore;
-		let sortCol = sortDescriptor.column;
-		if (sortCol == 'user_id') sortCol = 'user_name';
+        let sortCol = sortDescriptor.column;
+        if (sortCol == 'user_id') sortCol = 'user_name';
         const sorted = [...filteredItems].sort((a, b) => {
             const first = a[sortCol];
             const second = b[sortCol];
@@ -142,10 +142,10 @@ export default function Entries() {
         return sortedItems?.slice(start, end);
     }, [page, rowsPerPage, sortedItems]);
 
-	useEffect(() => {
-		console.log(sortedItems, filteredItems, items)
-	}, [sortedItems, filteredItems, items])
-	
+    useEffect(() => {
+        console.log(sortedItems, filteredItems, items)
+    }, [sortedItems, filteredItems, items])
+
     useEffect(() => {
         setPages(Math.ceil(sortedItems.length / rowsPerPage));
     }, [sortedItems, rowsPerPage]);
@@ -262,7 +262,7 @@ export default function Entries() {
             return returnData;
         });
 
-		data.push({ QuizData: quiz });
+        data.push({ QuizData: quiz });
 
         exportFromJSON({ data: data, fileName: id, exportType: exportFromJSON.types.xls });
 
@@ -358,7 +358,7 @@ export default function Entries() {
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
                             <div className='flex sm:block content-center flex-wrap justify-center'><Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.name}</Chip></div>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Questions</span></div>
-							<div className='flex sm:block content-center flex-wrap justify-center'><Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.questions?.length}</Chip></div>
+                            <div className='flex sm:block content-center flex-wrap justify-center'><Chip color='primary' size='lg' variant='flat' className='mt-2'>{quiz?.questions?.length}</Chip></div>
                         </div>
                     }
                     <Spacer y={8} />

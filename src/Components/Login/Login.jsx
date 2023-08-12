@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Card, CardBody, cn } from '@nextui-org/react'
 import GoogleIcon from '../../Icons/Google'
@@ -8,8 +8,12 @@ export default function Login() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [message, setMessage] = useState('');
 
-    const signIn = () => {
+    const signIn = useCallback(async () => {
+        let redirectLocation = window.location.origin;
+        if (searchParams.has('redirect')) redirectLocation += searchParams.get('redirect');
+
         setMessage('');
+
         return supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
@@ -17,10 +21,13 @@ export default function Login() {
                     access_type: 'offline',
                     prompt: 'consent',
                 },
-                redirectTo: window.location.origin
+                redirectTo: redirectLocation,
             },
+        }).then(({ data, error }) => {
+            if (error) setMessage(error.message || 'An error occured');
+            return { data, error };
         });
-    };
+    }, [searchParams]);
 
     useEffect(() => {
         if (searchParams.has('error')) {

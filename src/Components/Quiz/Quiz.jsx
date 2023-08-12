@@ -33,7 +33,7 @@ export default function Quiz() {
 
     useEffect(() => {
         if (!session) {
-            navigate('/login');
+            navigate('/login?redirect=/quiz/' + id);
         }
     }, [session]);
 
@@ -58,6 +58,8 @@ export default function Quiz() {
                 setQuestions(data[0]?.questions);
                 setScored(data[0]?.questions.map(() => -1));
                 setTimeLeft(data[0]?.questions.map((question) => -1));
+
+                document.title = data[0].name + ' | Jaipuria Quiz';
             }
         });
         window.supabase = supabase;
