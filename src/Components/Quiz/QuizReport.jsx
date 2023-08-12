@@ -73,6 +73,7 @@ export default function QuizReport() {
                 return <ReactMarkdown children={item[key]} remarkPlugins={[remarkMath, remarkDirective, remarkDirectiveRehype]} rehypePlugins={[rehypeMath, () => rehypeHighlight({
                     ignoreMissing: true,
                 })]} components={{
+                    spotify: ({ node, ...props }) => <iframe className='rounded' width='70%'  {...props} src={'https://open.spotify.com/embed/track/' + props.id} height={100} allowfullscreen='' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' loading='lazy' />,
                     img: ({ node, ...props }) => <Image {...props} radius='sm' className='max-w-[10vw] max-h-[15vh]' />,
                 }} />
             case 'score':
