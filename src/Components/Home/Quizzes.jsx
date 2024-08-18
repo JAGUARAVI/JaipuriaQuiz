@@ -7,7 +7,7 @@ function Home() {
     const navigate = useNavigate();
     const session = useLoaderData();
 
-    const [quizes, setQuizes] = useState([]);
+    const [quizzes, setquizzes] = useState([]);
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [pagesPerView, setPagesPerView] = useState(6);
@@ -34,21 +34,21 @@ function Home() {
     }, []);
 
     const filterdItems = useMemo(() => {
-        if (search.length > 0) {
-            return quizes.filter(
+        if (search?.length > 0) {
+            return quizzes.filter(
                 (quiz) => quiz.name.toLowerCase().includes(search.toLowerCase()
                 ));
         }
-        else return quizes;
-    }, [search, quizes]);
+        else return quizzes;
+    }, [search, quizzes]);
 
     const pages = useMemo(() => {
-        return Math.ceil(filterdItems.length / pagesPerView);
+        return Math.ceil(filterdItems?.length / pagesPerView);
     }, [filterdItems, pagesPerView]);
 
     const items = useMemo(() => {
-        return filterdItems.slice((page - 1) * pagesPerView, page * pagesPerView);
-    }, [search, filterdItems, pagesPerView, page, pages]);
+        return filterdItems?.slice((page - 1) * pagesPerView, page * pagesPerView);
+    }, [search, quizzes, pagesPerView, page, pages]);
 
     useEffect(() => {
         if (!session) {
@@ -58,34 +58,34 @@ function Home() {
 
     useEffect(() => {
         const now = new Date().toLocaleString();
-        supabase.from('quizes').select('*').eq('public', true).lte('start_timestamp', now).order('created_at', { ascending: false }).then((res, error) => {
+        supabase.from('quizzes').select('*').eq('public', true).order('created_at', { ascending: false }).then((res, error) => {
             if (error) {
                 console.log(error);
             }
-            setQuizes(res.data);
+            setquizzes(res.data);
             setLoading(false);
         });
     }, []);
 
     useEffect(() => {
         setPage(1);
-    }, [search, page, pagesPerView, quizes]);
+    }, [search, page, pagesPerView, quizzes]);
 
     return (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap gap-8 flex-col'>
             <div className='grid grid-cols-1 gap-6 w-[80vw] sm:w-[80vw] lg:w-[60vw]'>
-                <span className='text-3xl font-bold text-center w-full'>Public Quizes</span>
+                <span className='text-3xl font-bold text-center w-full'>Public Quizzes</span>
                 <Input placeholder='Search' onValueChange={setSearch} value={search} />
                 <Skeleton isLoaded={!loading} className='rounded-lg min-h-[10vh]'>
                     {
-                        filterdItems.length === 0 ? (
+                        filterdItems?.length === 0 ? (
                             <div>
-                                <p className='text-xl font-medium w-full text-center mt-6'>No Quizes Found</p>
+                                <p className='text-xl font-medium w-full text-center mt-6'>No quizzes Found</p>
                             </div>
                         ) : (
                             <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
                                 {
-                                    filterdItems.map((quiz) => (
+                                    filterdItems?.map((quiz) => (
                                         <Button color='primary' variant='ghost' key={quiz.id} onPress={() => navigate('/quiz/' + quiz.id)}>{quiz.name}</Button>
                                     ))
                                 }

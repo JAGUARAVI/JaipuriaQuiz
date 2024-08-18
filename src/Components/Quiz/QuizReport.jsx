@@ -28,23 +28,20 @@ export default function QuizReport() {
         }
 
         if (user && session.user.id !== user && session.user.role !== 'admin') {
-            navigate('/quizes');
+            navigate('/quizzes');
         }
     }, [session]);
-
     const [data, setData] = useState({});
     const [questions, setQuestions] = useState([]);
     const [entry, setEntry] = useState({});
+    const [score, setScore] = useState(0);
     const [maxScore, setMaxScore] = useState(0);
-
     const [sortDescriptor, setSortDescriptor] = useState({
         column: 'index',
         direction: 'ascending',
     });
-
     const [page, setPage] = useState(1);
     const rowsPerPage = 10;
-
     const getKeyValue = useCallback((item, columnKey) => {
         if (columnKey === 'index') {
             return questions.indexOf(item) + 1;
@@ -103,12 +100,12 @@ export default function QuizReport() {
     }, [page, entry]);
 
     useEffect(() => {
-        supabase.from('quizes').select('*').eq('id', id).then(async ({ data, error }) => {
-            if (!data?.length) navigate('/quizes');
+        supabase.from('quizzes').select('*').eq('id', id).then(async ({ data, error }) => {
+            if (!data?.length) navigate('/quizzes');
             if (error) {
                 console.log(error);
                 alert('Error fetching quiz!\nPlease try again later');
-                navigate('/quizes');
+                navigate('/quizzes');
             } else {
                 setData(data[0]);
                 setQuestions(data[0]?.questions);
@@ -129,7 +126,7 @@ export default function QuizReport() {
             if (error) {
                 console.log(error);
                 alert('Error fetching entry!\nPlease try again later');
-                navigate('/quizes');
+                navigate('/quizzes');
             } else {
                 if (!data?.length) {
                     navigate('/quiz/' + id);
@@ -144,7 +141,7 @@ export default function QuizReport() {
                 if (error) {
                     console.log(error);
                     alert('Error fetching user!\nPlease try again later');
-                    navigate('/quizes');
+                    navigate('/quizzes');
                 } else {
                     setUserData(data[0]);
                 }
@@ -152,9 +149,19 @@ export default function QuizReport() {
         }
     }, []);
 
+    useEffect(() => {
+        let score = 0;
+        for (let i = 0; !!entry && i < questions?.length; i++) {
+            const questionId = entry.data.questions[i];
+            const selected = entry.data.scores[i];
+            score += questions.find((item) => item.id === questionId)?.scores[selected] ?? 0
+        }
+        setScore(score);
+    }, [entry])
+
     const getColor = (score) => {
-        if (score >= 9 / 10) return 'success';
-        if (score >= 2 / 3) return 'primary';
+        if (score >= 8 / 10) return 'success';
+        if (score >= 6 / 10) return 'primary';
         if (score >= 4 / 10) return 'warning';
         return 'danger';
     }
@@ -198,7 +205,7 @@ export default function QuizReport() {
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Quiz</span></div>
                             <Chip color='primary' size='lg' variant='flat' className='mt-2'>{data?.name}</Chip>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Score</span></div>
-                            <Chip color={getColor(entry?.data?.score / maxScore)} size='lg' variant='flat' className='mt-2'>{entry?.data?.score} / {maxScore}</Chip>
+                            <Chip color={getColor(entry?.data?.score / maxScore)} size='lg' variant='flat' className='mt-2'>{score} / {maxScore}</Chip>
                         </div>
                         <div className='grid grid-cols-2 gap-4'>
                             <div className='flex content-center flex-wrap justify-center'><span className='text-lg font-medium'>Time Taken</span></div>

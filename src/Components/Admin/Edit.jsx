@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useLoaderData, useParams } from 'react-router-dom'
-import { Card, CardBody, Input, Skeleton, Switch, Tooltip, cn, Divider, Button, Textarea } from '@nextui-org/react'
+import { Card, CardBody, Input, Skeleton, Switch, Tooltip, cn, Divider, Button, Textarea, DatePicker } from '@nextui-org/react'
+import {now, getLocalTimeZone, parseDate, CalendarDateTime } from "@internationalized/date";
 import DateTimePicker from 'react-datetime-picker'
 import supabase from '../../Supabase';
 import QuizPreview from '../Quiz/QuizPreview'
@@ -34,7 +35,7 @@ export default function Edit() {
 
     useEffect(() => {
         // fetch quiz from id
-        supabase.from('quizes').select('*').eq('id', id).then(({ data, error }) => {
+        supabase.from('quizzes').select('*').eq('id', id).then(({ data, error }) => {
             if (error) {
                 console.log(error);
                 alert('Error fetching quiz!');
@@ -88,10 +89,10 @@ export default function Edit() {
                                         <Tooltip showArrow placement='bottom' content={
                                             <div className='px-1 py-2'>
                                                 <p className='text-small text-default-500'>
-                                                    Public quizes are visible to everyone in the Quizes List.
+                                                    Public quizzes are visible to everyone in the quizzes List.
                                                 </p>
                                                 <p className='text-small text-default-500'>
-                                                    Private quizes are only accessable by those having the link of the quiz.
+                                                    Private quizzes are only accessable by those having the link of the quiz.
                                                 </p>
                                             </div>
                                         }>
@@ -99,6 +100,75 @@ export default function Edit() {
                                         </Tooltip>
                                     </div>
                                 </Switch>
+                                <Switch
+                                    color='success'
+                                    isSelected={quiz?.show_answers} onValueChange={(val) => setQuiz({ ...quiz, show_answers: val })}
+                                    classNames={{
+                                        base: cn(
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
+                                        ),
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
+                                            //selected
+                                            'group-data-[selected=true]:ml-6',
+                                            // pressed
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
+                                        ),
+                                    }}
+                                >
+                                    <div className='flex flex-col gap-1'>
+                                        <Tooltip showArrow placement='bottom' content={
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
+                                                     Show Correct Answers after Question Submission and in Quiz Response
+                                                </p>
+                                                <p className='text-small text-default-500'>
+                                                    Set to false for competitions, etc.
+                                                </p>
+                                            </div>
+                                        }>
+                                            <p className='text-medium'>Show Correct Answers</p>
+                                        </Tooltip>
+                                    </div>
+                                </Switch>
+                                <Switch
+                                    color='success'
+                                    isSelected={quiz?.disallow_switching} onValueChange={(val) => setQuiz({ ...quiz, disallow_switching: val })}
+                                    classNames={{
+                                        base: cn(
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
+                                        ),
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
+                                            //selected
+                                            'group-data-[selected=true]:ml-6',
+                                            // pressed
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
+                                        ),
+                                    }}
+                                >
+                                    <div className='flex flex-col gap-1'>
+                                        <Tooltip showArrow placement='bottom' content={
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
+                                                     Disallow the user to open other tabs or applications while attempting the quiz.
+                                                </p>
+                                                <p className='text-small text-default-500'>
+                                                    Set to true for competitions, etc.
+                                                </p>
+                                            </div>
+                                        }>
+                                            <p className='text-medium'>Disallow Tab/Application Switching</p>
+                                        </Tooltip>
+                                    </div>
+                                </Switch>
+                                <Input type='number' className='rounded-lg' label='Total Quiz Time Limit' value={quiz?.quiz_time} onChange={(e) => setQuiz({ ...quiz, quiz_time: e.target.value })} />
                                 {
                                     current >= 0 ? (
                                         <div className='flex flex-col gap-4'>
@@ -116,7 +186,7 @@ export default function Edit() {
                                                     remarkPlugins: [remarkMath],
                                                 }}
                                             />
-                                            <Input type='number' className='rounded-lg' label='Time' value={quiz?.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, time: e.target.value } : q) })} />
+                                            <Input type='number' isDisabled={!!quiz.quiz_time} isInvalid={!!quiz.quiz_time} errorMessage={quiz.quiz_time ? "Per question time limit is disabled if a total quiz time limit is used." : ""} className='rounded-lg' label='Question Time Limit' value={quiz?.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, time: e.target.value } : q) })} />
                                             <div className='flex flex-col gap-4'>
                                                 <div className='flex gap-4'>
                                                     <Tooltip content='Options support Markdown'><span className='text-lg font-medium text-center w-full'>Options</span></Tooltip>
@@ -185,6 +255,13 @@ export default function Edit() {
                                         <span className='text-lg font-medium'>End Time</span>
                                         <DateTimePicker value={endTime} onChange={setEndTime} />
                                     </div>
+                                    {/*<DatePicker
+                                        label="Event Date"
+                                        variant="bordered"
+                                        hideTimeZone
+                                        showMonthAndYearPickers
+                                        defaultValue={new CalendarDateTime(startTime)}
+                                      />*/}
                                 </div>
                                 <div className='grid grid-cols-2 gap-4 mt-6'>
                                     <Button color='success' variant='flat' onPress={() => {
@@ -192,7 +269,8 @@ export default function Edit() {
                                             quiz.edited_at = new Date().toISOString();
                                             quiz.start_timestamp = startTime?.toISOString();
                                             quiz.end_timestamp = endTime?.toISOString();
-                                            supabase.from('quizes').update(quiz).eq('id', quiz.id).then(({ data, error }) => {
+                                            quiz.quiz_time = quiz.quiz_timer || 0;
+                                            supabase.from('quizzes').update(quiz).eq('id', quiz.id).then(({ data, error }) => {
                                                 if (error) {
                                                     console.log(error);
                                                     alert('Error saving quiz!');
@@ -205,7 +283,7 @@ export default function Edit() {
 
                                     <Button color='danger' variant='flat' onPress={() => {
                                         if (window.confirm('Are you sure you want to delete this quiz?')) {
-                                            supabase.from('quizes').delete().eq('id', quiz.id).then(({ data, error }) => {
+                                            supabase.from('quizzes').delete().eq('id', quiz.id).then(({ data, error }) => {
                                                 if (error) {
                                                     console.log(error);
                                                     alert('Error deleting quiz!');

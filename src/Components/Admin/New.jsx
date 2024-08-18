@@ -20,6 +20,9 @@ export default function CreateNewQuiz() {
         name: "",
         public: false,
         questions: [],
+        quiz_time: 0,
+        disallow_switching: false,
+        show_answers: true
     });
     const [quizKey, setQuizKey] = useState(0);
     const [previewKey, setPreviewKey] = useState(0);
@@ -81,6 +84,75 @@ export default function CreateNewQuiz() {
                                         </Tooltip>
                                     </div>
                                 </Switch>
+                                <Switch
+                                    color='success'
+                                    isSelected={quiz?.show_answers} onValueChange={(val) => setQuiz({ ...quiz, show_answers: val })}
+                                    classNames={{
+                                        base: cn(
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
+                                        ),
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
+                                            //selected
+                                            'group-data-[selected=true]:ml-6',
+                                            // pressed
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
+                                        ),
+                                    }}
+                                >
+                                    <div className='flex flex-col gap-1'>
+                                        <Tooltip showArrow placement='bottom' content={
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
+                                                     Show Correct Answers after Question Submission and in Quiz Response
+                                                </p>
+                                                <p className='text-small text-default-500'>
+                                                    Set to false for competitions, etc.
+                                                </p>
+                                            </div>
+                                        }>
+                                            <p className='text-medium'>Show Correct Answers</p>
+                                        </Tooltip>
+                                    </div>
+                                </Switch>
+                                <Switch
+                                    color='success'
+                                    isSelected={quiz?.disallow_switching} onValueChange={(val) => setQuiz({ ...quiz, disallow_switching: val })}
+                                    classNames={{
+                                        base: cn(
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
+                                        ),
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
+                                            //selected
+                                            'group-data-[selected=true]:ml-6',
+                                            // pressed
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
+                                        ),
+                                    }}
+                                >
+                                    <div className='flex flex-col gap-1'>
+                                        <Tooltip showArrow placement='bottom' content={
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
+                                                     Disallow the user to open other tabs or applications while attempting the quiz.
+                                                </p>
+                                                <p className='text-small text-default-500'>
+                                                    Set to true for competitions, etc.
+                                                </p>
+                                            </div>
+                                        }>
+                                            <p className='text-medium'>Disallow Tab/Application Switching</p>
+                                        </Tooltip>
+                                    </div>
+                                </Switch>
+                                <Input type='number' className='rounded-lg' label='Total Quiz Time Limit' value={quiz?.quiz_time} onChange={(e) => setQuiz({ ...quiz, quiz_time: e.target.value })} />
                                 {
                                     current >= 0 && quiz.questions[current] ? (
                                         <div className='flex flex-col gap-4'>
@@ -97,7 +169,8 @@ export default function CreateNewQuiz() {
                                                     })],
                                                     remarkPlugins: [remarkMath],
                                                 }}
-                                            />                                            <Input type='number' className='rounded-lg' label='Time' value={quiz.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i === current ? { ...q, time: e.target.value } : q) })} />
+                                            />
+                                            <Input type='number' isDisabled={!!quiz.quiz_time} isInvalid={!!quiz.quiz_time}  errorMessage={!!quiz.quiz_time ? "Per question time limit is disabled if a total quiz time limit is used." : ""} className='rounded-lg' label='Question Time Limit' value={quiz?.questions[current]?.time} onChange={(e) => setQuiz({ ...quiz, questions: quiz.questions.map((q, i) => i == current ? { ...q, time: e.target.value } : q) })} />
                                             <div className='flex flex-col gap-4'>
                                                 <div className='flex gap-4'>
                                                     <Tooltip content="Options support Markdown"><span className='text-lg font-medium text-center w-full'>Options</span></Tooltip>
@@ -171,7 +244,7 @@ export default function CreateNewQuiz() {
                                 <div className='grid grid-cols-2 gap-4 mt-6'>
                                     <Button color='success' variant='flat' onPress={() => {
                                         if (window.confirm('Are you sure you want to create this quiz?')) {
-                                            supabase.from('quizes').insert(quiz).then(({ data, error }) => {
+                                            supabase.from('quizzes').insert(quiz).then(({ data, error }) => {
                                                 if (error) {
                                                     console.log(error);
                                                     alert('Error creating quiz!');

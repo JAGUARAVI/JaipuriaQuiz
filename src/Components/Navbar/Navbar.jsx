@@ -40,13 +40,18 @@ export default function MyNavbar({ session }) {
                 <NavbarItem isActive={location.pathname === '/'} onClick={() => navigate('/')} >
                     Home
                 </NavbarItem>
-                <NavbarItem isActive={location.pathname === '/quizes'} onClick={() => navigate('/quizes')} >
-                    Quizes
+                <NavbarItem isActive={location.pathname === '/quizzes'} onClick={() => navigate('/quizzes')} >
+                    Quizzes
                 </NavbarItem>
                 {session?.user?.role === 'admin' &&
-                    <NavbarItem isActive={location.pathname.match('\\/admin')} onClick={() => navigate('/admin/dashboard')} >
-                        Dashboard
-                    </NavbarItem>
+                    <>
+                        <NavbarItem isActive={location.pathname.match('\\/admin')} onClick={() => navigate('/admin/dashboard')} >
+                            Dashboard
+                        </NavbarItem>
+                        <NavbarItem isActive={location.pathname.match('\\/admin/realtime')} onClick={() => navigate('/admin/realtime')} >
+                            Realtime
+                        </NavbarItem>
+                    </>
                 }
             </NavbarContent>
             {session?.user ? (
@@ -101,16 +106,23 @@ export default function MyNavbar({ session }) {
                     </Link>
                 </NavbarMenuItem>
                 <NavbarMenuItem>
-                    <Link color={location.pathname === '/quizes' ? 'primary' : 'foreground'} className='w-full' size='lg' onPress={() => navigate('/quizes')}>
-                        Quizes
+                    <Link color={location.pathname === '/quizzes' ? 'primary' : 'foreground'} className='w-full' size='lg' onPress={() => navigate('/quizzes')}>
+                        quizzes
                     </Link>
                 </NavbarMenuItem>
                 {session?.user?.role === 'admin' &&
-                    <NavbarMenuItem>
-                        <Link color='foreground' className='w-full' size='lg' onClick={() => navigate('/admin/dashboard')}>
-                            Dashboard
-                        </Link>
-                    </NavbarMenuItem>
+                    <>
+                        <NavbarMenuItem>
+                            <Link color='foreground' className='w-full' size='lg' onClick={() => navigate('/admin/dashboard')}>
+                                Dashboard
+                            </Link>
+                        </NavbarMenuItem>
+                        <NavbarMenuItem>
+                            <Link color='foreground' className='w-full' size='lg' onClick={() => navigate('/admin/realtime')}>
+                                Realtime
+                            </Link>
+                        </NavbarMenuItem>
+                    </>
                 }
             </NavbarMenu>
         </Navbar>

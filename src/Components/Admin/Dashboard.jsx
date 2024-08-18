@@ -42,7 +42,7 @@ export default function Dashboard() {
         }
     }, [session]);
 
-    const [quizes, setQuizes] = useState([]);
+    const [quizzes, setquizzes] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const columns = [
         { name: 'Name', uid: 'name', sortable: true, },
@@ -57,25 +57,25 @@ export default function Dashboard() {
     ];
 
 
-    const fetchQuizes = () => {
-        supabase.from('quizes').select('*').then(({ data: quizes, error }) => {
+    const fetchquizzes = () => {
+        supabase.from('quizzes').select('*').then(({ data: quizzes, error }) => {
             if (error) {
                 console.log(error);
                 setLoaded(false);
-                alert('Error fetching quizes!');
+                alert('Error fetching quizzes!');
                 return;
             }
-            quizes = quizes.map((quiz, index) => {
+            quizzes = quizzes.map((quiz, index) => {
                 quiz.key = index;
                 return quiz;
             })
             setLoaded(true);
-            setQuizes(quizes);
+            setquizzes(quizzes);
         });
     }
 
     useEffect(() => {
-        fetchQuizes();
+        fetchquizzes();
     }, []);
 
     const [filterValue, setFilterValue] = useState('');
@@ -99,10 +99,10 @@ export default function Dashboard() {
     }, [visibleColumns]);
 
     const filteredItems = useMemo(() => {
-        let filteredQuizes = [...quizes];
+        let filteredquizzes = [...quizzes];
 
         if (hasSearchFilter) {
-            filteredQuizes = filteredQuizes.filter((quiz) =>
+            filteredquizzes = filteredquizzes.filter((quiz) =>
                 quiz.name?.toLowerCase().includes(filterValue.toLowerCase()) ||
                 quiz.id?.toLowerCase().includes(filterValue.toLowerCase()) ||
                 quiz.created_at.toLowerCase().includes(filterValue.toLowerCase()) ||
@@ -114,11 +114,11 @@ export default function Dashboard() {
             );
         }
         if (statusFilter !== 'all' && Array.from(statusFilter).length !== statusOptions.length) {
-            filteredQuizes = filteredQuizes.filter((quiz) => Array.from(statusFilter).includes(getStatus(quiz)));
+            filteredquizzes = filteredquizzes.filter((quiz) => Array.from(statusFilter).includes(getStatus(quiz)));
         }
 
-        return filteredQuizes;
-    }, [quizes, filterValue, statusFilter]);
+        return filteredquizzes;
+    }, [quizzes, filterValue, statusFilter]);
 
     const pages = useMemo(() => Math.ceil(filteredItems.length / rowsPerPage), [filteredItems, rowsPerPage]);
 
@@ -321,9 +321,9 @@ export default function Dashboard() {
                 </div>
                 <div className='flex justify-between items-center'>
                     <div>
-                        <span className='text-default-400 text-small'>Total {quizes.length} Quizes</span>
-                        <Tooltip content='Refresh Quizes'>
-                            <Button variant='flat' className='ml-2' isIconOnly aria-label='refresh' size='sm' onPress={fetchQuizes}><Refresh /></Button>
+                        <span className='text-default-400 text-small'>Total {quizzes.length} quizzes</span>
+                        <Tooltip content='Refresh quizzes'>
+                            <Button variant='flat' className='ml-2' isIconOnly aria-label='refresh' size='sm' onPress={fetchquizzes}><Refresh /></Button>
                         </Tooltip>
                     </div>
                     <label className='flex items-center text-default-400 text-small'>
@@ -363,7 +363,7 @@ export default function Dashboard() {
         statusFilter,
         visibleColumns,
         onRowsPerPageChange,
-        quizes.length,
+        quizzes.length,
         onSearchChange,
         hasSearchFilter,
     ]);
@@ -403,7 +403,7 @@ export default function Dashboard() {
         <div className='flex justify-center content-center flex-wrap min-h-[90vh]'>
             <Skeleton isLoaded={loaded} classNames={{ base: 'rounded-lg p-6' }} >
                 <Table
-                    aria-label='Quizes table with sorting'
+                    aria-label='quizzes table with sorting'
                     isHeaderSticky
                     bottomContent={bottomContent}
                     bottomContentPlacement='outside'
@@ -430,7 +430,7 @@ export default function Dashboard() {
                             </TableColumn>
                         )}
                     </TableHeader>
-                    <TableBody emptyContent={'No Quizes Found'} items={sortedItems}>
+                    <TableBody emptyContent={'No quizzes Found'} items={sortedItems}>
                         {(item) => (
                             <TableRow key={item.id}>
                                 {(columnKey) => <TableCell>{renderCell(item, columnKey)}</TableCell>}
@@ -477,7 +477,7 @@ export default function Dashboard() {
                             </TableColumn>
                         )}
                     </TableHeader>
-                    <TableBody emptyContent={'No Quizes found'} items={sortedItems}>
+                    <TableBody emptyContent={'No quizzes found'} items={sortedItems}>
                         {(item) => (
                             <TableRow key={item.id}>
                                 {(columnKey) => <TableCell>{renderCell(item, columnKey)}</TableCell>}

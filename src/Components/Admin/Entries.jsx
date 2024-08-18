@@ -64,20 +64,11 @@ export default function Entries() {
             }
         });
 
-        supabase.from('quizes').select('*').eq('id', id).then(({ data, error }) => {
+        supabase.from('quizzes').select('*').eq('id', id).then(({ data, error }) => {
             if (error) {
                 console.log(error);
             } else {
                 setQuiz(data[0]);
-            }
-        });
-    }
-
-    useEffect(() => {
-        supabase.from('quizes').select('*').eq('id', id).then(({ data, error }) => {
-            if (error) {
-                console.log(error);
-            } else {
                 setMaxScore(data[0]?.questions.map((question) => {
                     const max = Math.max(...question.scores);
                     if (max > 0) return max;
@@ -85,7 +76,9 @@ export default function Entries() {
                 }).reduce((a, b) => a + b, 0));
             }
         });
+    }
 
+    useEffect(() => {
         fetchEntries();
     }, []);
 
@@ -105,9 +98,9 @@ export default function Entries() {
                 return entry.user_id?.toLowerCase().includes(filterValue.toLowerCase()) ||
                     entry.data?.score?.toString().toLowerCase().includes(filterValue.toLowerCase()) ||
                     entry.data?.time?.toString().toLowerCase().includes(filterValue.toLowerCase()) ||
-                    user?.name?.toLowerCase().includes(filterValue.toLowerCase()) ||
-                    user?.email?.toLowerCase().includes(filterValue.toLowerCase()) ||
-                    user?.full_name?.toLowerCase().includes(filterValue.toLowerCase());
+                    user?.name?.toLowerCase().includes(filterValue.toLowerCase())
+                    //|| user?.email?.toLowerCase().includes(filterValue.toLowerCase()) ||
+                    //user?.full_name?.toLowerCase().includes(filterValue.toLowerCase());
             });
         }
 
@@ -142,9 +135,9 @@ export default function Entries() {
         return sortedItems?.slice(start, end);
     }, [page, rowsPerPage, sortedItems]);
 
-    useEffect(() => {
-        console.log(sortedItems, filteredItems, items)
-    }, [sortedItems, filteredItems, items])
+    //useEffect(() => {
+    //    console.log(sortedItems, filteredItems, items)
+    //}, [sortedItems, filteredItems, items])
 
     useEffect(() => {
         setPages(Math.ceil(sortedItems.length / rowsPerPage));
@@ -185,8 +178,14 @@ export default function Entries() {
 
                 );
             case 'score':
+                let score = 0;
+                for (let i = 0; i < quiz?.questions?.length; i++) {
+                    const questionId = item?.data?.questions[i];
+                    const selected = item?.data?.scores[i];
+                    score += quiz?.questions?.find((item) => item.id === questionId)?.scores[selected] ?? 0
+                }
                 return (
-                    <Chip classNames={{ content: 'whitespace-nowrap' }} variant='flat' color={getColor(item[key] / maxScore)}>{item[key]} / {maxScore}</Chip>
+                    <Chip classNames={{ content: 'whitespace-nowrap' }} variant='flat' color={getColor(score / maxScore)}>{score} / {maxScore}</Chip>
                 );
             case 'time':
                 return msToString(item[key] * 1000);
@@ -200,7 +199,7 @@ export default function Entries() {
                                 </Button>
                             </DropdownTrigger>
                             <DropdownMenu closeOnSelect={false} onAction={(key) => {
-                                console.log(key);
+                                //console.log(key);
                                 switch (key) {
                                     case 'report':
                                         navigate(`/quiz/${id}/report/${item.user_id}`);
@@ -239,7 +238,13 @@ export default function Entries() {
             case 'time':
                 return msToString(item?.data?.time * 1000);
             case 'score':
-                return item?.data?.score;
+                let score = 0;
+                for (let i = 0; i < quiz?.questions?.length; i++) {
+                    const questionId = item?.data?.questions[i];
+                    const selected = item?.data?.scores[i];
+                    score += quiz?.questions?.find((item) => item.id === questionId)?.scores[selected] ?? 0
+                }
+                return score + " / " + maxScore;
             case 'actions':
                 return '';
             case 'created_at':
@@ -304,7 +309,7 @@ export default function Entries() {
                 <div className='flex justify-between items-center'>
                     <div>
                         <span className='text-default-400 text-small'>Total {entries.length} Entries</span>
-                        <Tooltip content='Refresh Quizes'>
+                        <Tooltip content='Refresh Entries'>
                             <Button variant='flat' className='ml-2' isIconOnly aria-label='refresh' size='sm' onPress={fetchEntries}><Refresh /></Button>
                         </Tooltip>
                     </div>

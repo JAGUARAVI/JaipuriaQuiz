@@ -10,11 +10,11 @@ function Home() {
 
     return session?.user ? (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap gap-6'>
-            <Button variant='shadow' size='lg' onClick={() => navigate('/quizes')} className='bg-gradient-to-tr from-pink-500 to-yellow-500 text-white shadow-lg'>View Available Quizes</Button>
+            <Button variant='shadow' size='lg' onClick={() => navigate('/quizzes')} className='bg-gradient-to-tr from-pink-500 to-yellow-500 text-white shadow-lg'>View Available quizzes</Button>
         </div >
     ) : (
         <div className='w-full min-h-[90vh] flex justify-center content-center flex-wrap gap-6'>
-            <Button variant='shadow' size='lg' onClick={() => navigate('/login')} className='bg-gradient-to-tr from-pink-500 to-yellow-500 text-white shadow-lg'>Login to View Quizes</Button>
+            <Button variant='shadow' size='lg' onClick={() => navigate('/login')} className='bg-gradient-to-tr from-pink-500 to-yellow-500 text-white shadow-lg'>Login to View quizzes</Button>
         </div >
     );
 }

@@ -9,7 +9,7 @@ import useSession from './useSession'
 import './App.css'
 import Home from './Components/Home/Home.jsx'
 
-const Quizes = lazy(() => import('./Components/Home/Quizes'));
+const Quizzes = lazy(() => import('./Components/Home/Quizzes'));
 const Login = lazy(() => import('./Components/Login/Login.jsx'));
 const Quiz = lazy(() => import('./Components/Quiz/Quiz.jsx'));
 const QuizReport = lazy(() => import('./Components/Quiz/QuizReport.jsx'));
@@ -17,6 +17,7 @@ const Dashboard = lazy(() => import('./Components/Admin/Dashboard.jsx'));
 const Edit = lazy(() => import('./Components/Admin/Edit.jsx'));
 const New = lazy(() => import('./Components/Admin/New.jsx'));
 const Entries = lazy(() => import('./Components/Admin/Entries.jsx'));
+const Realtime = lazy(() => import('./Components/Admin/Realtime.jsx'));
 
 function App() {
   const { session, user, fetchSession } = useSession(supabase);
@@ -49,8 +50,8 @@ function App() {
       loader: sessionLoader
     },
     {
-      path: '/quizes',
-      element: renderElement(<Quizes />, session),
+      path: '/quizzes',
+      element: renderElement(<Quizzes />, session),
       loader: sessionLoader
     },
     {
@@ -78,6 +79,21 @@ function App() {
       loader: sessionLoader
     },
     {
+      path: '/admin/dashboard/new',
+      element: renderElement(<New />, session),
+      loader: sessionLoader
+    },
+    {
+      path: '/admin/realtime',
+      element: renderElement(<Realtime/>, session),
+      loader: sessionLoader
+    },
+    {
+      path: '/admin/realtime/:id',
+      element: renderElement(<Realtime/>, session),
+      loader: sessionLoader
+    },
+    {
       path: '/admin/edit/:id',
       element: renderElement(<Edit />, session),
       loader: sessionLoader
@@ -85,11 +101,6 @@ function App() {
     {
       path: '/admin/entries/:id',
       element: renderElement(<Entries />, session),
-      loader: sessionLoader
-    },
-    {
-      path: '/admin/dashboard/new',
-      element: renderElement(<New />, session),
       loader: sessionLoader
     },
     {
