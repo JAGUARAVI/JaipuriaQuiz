@@ -303,7 +303,7 @@ export default function Edit() {
                                             quiz.edited_at = new Date().toISOString();
                                             quiz.start_timestamp = startTime?.toISOString();
                                             quiz.end_timestamp = endTime?.toISOString();
-                                            quiz.quiz_time = quiz.quiz_timer || 0;
+                                            quiz.quiz_time = quiz.quiz_time || 0;
                                             supabase.from('quizzes').update(quiz).eq('id', quiz.id).then(({ data, error }) => {
                                                 if (error) {
                                                     console.log(error);
