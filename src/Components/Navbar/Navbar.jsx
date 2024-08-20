@@ -45,7 +45,7 @@ export default function MyNavbar({ session }) {
                 </NavbarItem>
                 {session?.user?.role === 'admin' &&
                     <>
-                        <NavbarItem isActive={location.pathname.match('\\/admin')} onClick={() => navigate('/admin/dashboard')} >
+                        <NavbarItem isActive={location.pathname.match('\\/admin') && !location.pathname.match('\\/admin/realtime')} onClick={() => navigate('/admin/dashboard')} >
                             Dashboard
                         </NavbarItem>
                         <NavbarItem isActive={location.pathname.match('\\/admin/realtime')} onClick={() => navigate('/admin/realtime')} >

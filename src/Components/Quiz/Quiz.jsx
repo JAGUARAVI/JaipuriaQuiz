@@ -29,9 +29,8 @@ export default function Quiz() {
     const [started, setStarted] = useState(false);
     const [timer, setTimer] = useState(null);
     const [value, setValue] = useState(-1);
-
+    const [worker, setWorker] = useState(null);
     const navigate = useNavigate();
-
     const session = useLoaderData();
 
     useEffect(() => {
@@ -69,6 +68,11 @@ export default function Quiz() {
     }, [id]);
 
     useEffect(() => {
+        let item = localStorage.getItem(id);
+        setQuizTime((parseInt(item || 0)));
+    }, [id]);
+    
+    useEffect(() => {
         setTimer(0);
         return () => setAnimation('');
     }, [current]);
@@ -96,12 +100,12 @@ export default function Quiz() {
         });
     }, [current, questions, id, data])
 
-    const getCurrentData = useCallback(() => {
+    const getCurrentData = useCallback((time) => {
         return {
             quiz_id: id,
-            user_id: session.user.id,
-            question_id: questions[current - 1].id,
-            time: quizTime,
+            user_id: session.user?.id,
+            question_id: questions[current - 1]?.id,
+            time: time,
         }
     }, [id, questions, current, quizTime]);
 
@@ -109,15 +113,55 @@ export default function Quiz() {
         if (!started || finished) return; // Prevent stale data from being saved
         event?.preventDefault();
         event.returnValue = '';
-        if (storeInLocalStorage) localStorage.setItem(id, JSON.stringify({ id, timer }));
+        setQuizTime((quizTime) => {
+            localStorage.setItem(id, quizTime);
+            console.log(quizTime);
+            return quizTime;
+        })
         return '';
-    }, [timer, id, started, finished]);
+    }, [quizTime, id, started, finished]);
+
+    useEffect(() => {
+        if (window.Worker) {
+            const newWorker = new Worker(new URL('/timerWorker.js', import.meta.url));
+            setWorker(newWorker);
+
+            const channel = supabase.channel('quizzes');
+            
+
+            newWorker.onmessage = function (e) {
+                if (e.data === 'tick') {
+                    setQuizTime((quizTime) => {
+                        if ((quizTime + 1) % 10 === 0) {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'pong',
+                                payload: getCurrentData(quizTime + 1)
+                            });
+                        }
+                    return quizTime + 1;
+                    });
+                }
+            };
+
+            return () => {
+                newWorker.terminate();
+            };
+        }
+    }, []);
     
     useEffect(() => {
-        let timerObj, pingTimer;
-        if (started) timerObj = setInterval(() => setQuizTime((quizTime) => quizTime + 1), 1000);
+        let channel;
 
-        let channel
+        if (worker) {
+          if (started) {
+            worker.postMessage({ action: 'start' });
+          }
+          if (finished) {
+            worker.postMessage({ action: 'stop' });
+          }
+        }
+        
         if (started) {
             channel = supabase.channel('quizzes');
             channel.subscribe((status) => {
@@ -140,14 +184,6 @@ export default function Quiz() {
               });
               tabSwitched(false);
             });
-            
-            pingTimer = setInterval(() => {
-                channel.send({
-                  type: 'broadcast',
-                  event: 'pong',
-                  payload: getCurrentData()
-                });
-            }, 10000);
         }
 
         const visiblityChangeListener = () => {
@@ -161,18 +197,20 @@ export default function Quiz() {
         if (started && !finished) addEventListener('beforeunload', beforeUnloadListener);
 
         return () => {
-            if (pingTimer) clearInterval(pingTimer);
             //removeEventListener('blur', tabSwitched);
             removeEventListener('visibilitychange', visiblityChangeListener);
             removeEventListener('beforeunload', beforeUnloadListener);
-            clearInterval(timerObj);
+            if (worker) worker.postMessage({ action: 'stop' });
         };
-    }, [finished, started]);
+    }, [finished, started, worker]);
 
     useEffect(() => {
-        if (finished) questions.forEach((question, index) => {
-            localStorage.removeItem(`${id}-${question.id}`);
-        });
+        if (finished) {
+            localStorage.removeItem(id);
+            questions.forEach((question, index) => {
+                localStorage.removeItem(`${id}-${question.id}`);
+            });
+        }
     }, [questions, finished]);
 
     useEffect(() => {
@@ -352,7 +390,7 @@ export default function Quiz() {
                                 </div>
                             ) : (current <= questions.length) ? (
                                 <Question key={questions[current - 1].id} quizId={id} finished={finished} next={nextQuestion} index={current} submit={submit} timerComponent={timerComponent} {...questions[current - 1]} scored={scored[current - 1]} showAnswers={data.show_answers} quizTime={data.quiz_time} valueCallback={valueCallback} />
-                            ) : (
+                            ) : data.release_scores ? (
                                 <>
                                     <div className='flex justify-center flex-col content-center flex-wrap gap-6'>
                                         <div className='flex flex-col text-center text-xl font-medium'>Quiz Finished!</div>
@@ -361,6 +399,18 @@ export default function Quiz() {
                                         </div>
                                         <div className='flex flex-col justify-center'>
                                             <Button className='block' color='primary' onPress={() => navigate('./report')}>View Report</Button>
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <div className='flex justify-center flex-col content-center flex-wrap gap-6'>
+                                        <div className='flex flex-col text-center text-xl font-medium'>Quiz Finished!</div>
+                                        <div className='grid grid-cols-2 gap-2'>
+                                            <div>The results of this quiz have still not been released.</div>
+                                        </div>
+                                        <div className='flex flex-col justify-center'>
+                                            <Button className='block' color='primary' onPress={() => navigate('/')}>Go Back</Button>
                                         </div>
                                     </div>
                                 </>

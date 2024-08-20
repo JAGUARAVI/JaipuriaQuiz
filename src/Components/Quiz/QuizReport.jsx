@@ -107,6 +107,10 @@ export default function QuizReport() {
                 alert('Error fetching quiz!\nPlease try again later');
                 navigate('/quizzes');
             } else {
+                if (!data[0].release_scores && session.user.role !== 'admin') {
+                    alert('The results of this quiz have not been released yet!');
+                    navigate('/quizzes')
+                }
                 setData(data[0]);
                 setQuestions(data[0]?.questions);
                 let maxScore = 0;

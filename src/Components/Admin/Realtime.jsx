@@ -29,7 +29,7 @@ export default function Realtime() {
 	const [loaded, setLoaded] = useState(false);
 	const [clients, setClients] = useState({});
 	const [intervals, setIntervals] = useState({});
-	const [count, setCount] = useState(0);
+	const [tick, setTick] = useState(0);
 	const [filteredClients, setFilteredClients] = useState([]);
 
 	const fetchData = () => {
@@ -52,7 +52,7 @@ export default function Realtime() {
 				console.log(error);
 			} else {
 				setUsers(data);
-				console.log(data);
+				//console.log(data);
 			}
 			return data;
 		});
@@ -63,7 +63,7 @@ export default function Realtime() {
 		(async () => {
 			const userData = await fetchData();
 
-			console.log(channel)
+			//console.log(channel)
 			channel.subscribe((status) => {
 				if (status === 'SUBSCRIBED') {
 						channel.send({
@@ -78,9 +78,9 @@ export default function Realtime() {
 				console.log(payload);
 				const uid = payload.payload.user_id + '-' + payload.payload.quiz_id;
 				setClients((clients) => {
-					let switches = clients[uid]?.tab_switches || 0;
+					let switches = clients?.[uid]?.tab_switches || 0;
 					clients[uid] = payload.payload || {};
-					clients[uid].tab_switches = clients[uid]?.tab_switches || switches;
+					clients[uid].tab_switches = clients?.[uid]?.tab_switches || switches;
 					clients[uid].last_update = Date.now();
 					clients[uid].user = userData.find((user) => user.user_id == payload.payload.user_id);
 					return clients;
@@ -90,6 +90,11 @@ export default function Realtime() {
 			channel.on("broadcast", {event: "tab-switch"}, (payload) => {
 				const uid = payload.payload.user_id + '-' + payload.payload.quiz_id;
 				setClients((clients) => {
+					if (!clients[uid]) {
+						clients[uid] = {};
+						clients[uid].user = userData.find((user) => user.user_id == payload.payload.user_id);
+						clients[uid].last_update = Date.now();
+					}
 					clients[uid].tab_switches = payload.payload.switches;
 					return clients;
 				});
@@ -104,13 +109,28 @@ export default function Realtime() {
 	}, []);
 
 	useEffect(() => {
-		let interval = setInterval(() => {
-			console.log(clients);
-			setFilteredClients(Object.keys(clients).filter((key) => Date.now() - clients[key].last_update < 15000).map((key) => clients[key]));
-		}, 5000);
+		if (window.Worker) {
+			const newWorker = new Worker(new URL('/timerWorker.js', import.meta.url));
+			
+			newWorker.postMessage({ action: 'start' });
 
-		return () => {
-			clearInterval(interval);
+			newWorker.onmessage = function (e) {
+				if (e.data === 'tick') {
+					setTick((tick) => {
+						if ((tick + 1) % 5 === 0) {
+							Object.keys(clients).filter((key) => Date.now() - clients[key].last_update > 60000).map((key) => delete clients[key]);
+							
+							setFilteredClients(Object.keys(clients).filter((key) => Date.now() - clients[key].last_update < 15000).map((key) => clients[key]));
+						}
+						return tick + 1;
+					})
+				}
+			};
+
+			return () => {
+				newWorker.postMessage({ action: 'stop' });
+				newWorker.terminate();
+			};
 		}
 	}, []);
 	
@@ -134,14 +154,14 @@ export default function Realtime() {
 				</div>
 				<Spacer y={10}/>
 				<div>
-					<div><p className="text-xl">Tab Switches</p></div>
+					<div className="mb-5"><p className="text-xl">Live Users</p></div>
 					<div className="min-h-[50vh] grid grid-cols-6 gap-4 p-2 overflow-auto">
 						{
 							filteredClients
 							  .sort((a, b) => b.tab_switches - a.tab_switches)
 							  .map((client, index) => 
-								<Tooltip content={client?.user?.identity_data.name}>
-									<div className="items-center" key={index}>
+								<Tooltip key={index} content={client?.user?.identity_data.name}>
+									<div className="items-center">
 										<Badge content={client?.tab_switches || "0"} color="danger" shape="circle">
 											<Avatar 
 									  			isBordered 

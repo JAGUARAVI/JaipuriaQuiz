@@ -133,7 +133,41 @@ export default function Edit() {
                                             <p className='text-medium'>Show Correct Answers</p>
                                         </Tooltip>
                                     </div>
-                                </Switch>
+                                </Switch>                                
+                                <Switch
+                                    color='success'
+                                    isSelected={quiz?.release_scores} onValueChange={(val) => setQuiz({ ...quiz, release_scores: val })}
+                                    classNames={{
+                                        base: cn(
+                                            'inline-flex flex-row-reverse w-full max-w-[100%] bg-content2 hover:bg-content3 items-center',
+                                            'justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent',
+                                        ),
+                                        wrapper: 'p-0 h-4 overflow-visible bg-content4',
+                                        thumb: cn('w-6 h-6 border-2 shadow-lg',
+                                            'group-data-[hover=true]:border-success',
+                                            //selected
+                                            'group-data-[selected=true]:ml-6',
+                                            // pressed
+                                            'group-data-[pressed=true]:w-7',
+                                            'group-data-[selected]:group-data-[pressed]:ml-4',
+                                        ),
+                                    }}
+                                >
+                                    <div className='flex flex-col gap-1'>
+                                        <Tooltip showArrow placement='bottom' content={
+                                            <div className='px-1 py-2'>
+                                                <p className='text-small text-default-500'>
+                                                     Allow the users to view their scores.
+                                                </p>
+                                                <p className='text-small text-default-500'>
+                                                    Set to false if you don't want to release scores.
+                                                </p>
+                                            </div>
+                                        }>
+                                            <p className='text-medium'>Release Result</p>
+                                        </Tooltip>
+                                    </div>
+                                </Switch>                                
                                 <Switch
                                     color='success'
                                     isSelected={quiz?.disallow_switching} onValueChange={(val) => setQuiz({ ...quiz, disallow_switching: val })}
