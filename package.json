@@ -12,7 +12,7 @@
   "dependencies": {
     "@emotion/is-prop-valid": "^1.2.1",
     "@nextui-org/react": "^2.0.15",
-    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/supabase-js": "^2.105.0",
     "@uiw/react-md-editor": "^3.23.5",
     "@vitejs/plugin-react": "^4.0.3",
     "animate.css": "^4.1.1",
